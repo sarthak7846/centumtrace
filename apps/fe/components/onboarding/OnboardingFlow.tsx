@@ -40,7 +40,6 @@ export default function OnboardingFlow({
 
   const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("creating project", "move");
 
     if (project) {
       setStep("api-key");

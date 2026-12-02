@@ -4,12 +4,15 @@ export function proxy(request: NextRequest) {
   const hasToken = request.cookies.has("token");
   const pathname = request.nextUrl.pathname;
   const isAuthPage = pathname.startsWith("/auth/");
+  const isProtectedPage = ["/dashboard", "/analytics", "/traces"].some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  );
 
   if (isAuthPage && hasToken) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
-  if (pathname.startsWith("/dashboard") && !hasToken) {
+  if (isProtectedPage && !hasToken) {
     return NextResponse.redirect(new URL("/auth/signin", request.url));
   }
 
@@ -17,5 +20,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/auth/:path*"],
+  matcher: ["/dashboard/:path*", "/auth/:path*", "/analytics/:path*", "/traces/:path*",],
 };

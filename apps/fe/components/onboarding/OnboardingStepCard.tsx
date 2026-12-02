@@ -145,7 +145,7 @@ const OnboardingStepCard = ({
                 Takes less than 30 seconds
               </span>
               <button
-                className="btn-lift inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30"
+                className="btn-lift inline-flex cursor-pointer items-center gap-2 rounded-xl bg-linear-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30"
                 id="btn-create-project"
                 type="submit"
                 disabled={loading || !projectName.trim()}
@@ -400,7 +400,7 @@ const OnboardingStepCard = ({
                     fill="none"
                     id="install-icon"
                     stroke="currentColor"
-                    stroke-width="2"
+                    strokeWidth="2"
                     viewBox="0 0 24 24"
                   >
                     <rect

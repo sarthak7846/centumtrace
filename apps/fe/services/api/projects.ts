@@ -72,3 +72,28 @@ export async function createAPIKey(projectId: string, name: string) {
 
   return res;
 }
+
+export async function getAllAPIKeys(projectId: string) {
+  const res = await apiFetch(`/project/${projectId}/api-key`);
+  if (res.error) {
+    throw new Error(res.message);
+  }
+  return res;
+}
+
+export async function deleteProject(projectId: string) {
+  // await apiFetch(`/project/${projectId}`, {
+  //   method: "DELETE",
+  // });
+
+  // revalidatePath("/");
+
+  // // Fetch remaining projects after deletion
+  // const projects = await getSignedInProjects();
+
+  // if (projects.length > 0) {
+  //   redirect(`/analytics?projectId=${projects[0].id}`);
+  // }
+
+  // redirect("/onboarding");
+}
