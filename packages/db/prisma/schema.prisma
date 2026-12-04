@@ -29,6 +29,7 @@ model Organization {
   name        String
   slug        String
   memberships Membership[]
+  projects    Project[]
 }
 
 model Membership {
@@ -41,12 +42,13 @@ model Membership {
 }
 
 model Project {
-  id             String   @id @default(uuid())
+  id             String       @id @default(uuid())
   organizationId String
   name           String
   description    String
   apikeys        APIKey[]
   traces         Trace[]
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 }
 
 model APIKey {
@@ -57,7 +59,7 @@ model APIKey {
   createdAt DateTime  @default(now())
   revokedAt DateTime?
 
-  project Project @relation(fields: [projectId], references: [id])
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
   traces  Trace[]
 
   @@index([projectId])

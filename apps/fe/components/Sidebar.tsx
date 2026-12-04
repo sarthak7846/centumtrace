@@ -26,37 +26,9 @@ const navItems = [
     label: "Settings",
     icon: "tune",
   },
-  // {
-  //   href: "/status-page",
-  //   label: "Status Pages",
-  //   icon: (
-  //     <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-  //       <path
-  //         strokeLinecap="round"
-  //         strokeLinejoin="round"
-  //         strokeWidth={2}
-  //         d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-  //       />
-  //     </svg>
-  //   ),
-  // },
-  // {
-  //   href: "/notifications",
-  //   label: "Notifications",
-  //   icon: (
-  //     <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-  //       <path
-  //         strokeLinecap="round"
-  //         strokeLinejoin="round"
-  //         strokeWidth={2}
-  //         d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-  //       />
-  //     </svg>
-  //   ),
-  // },
 ] as const;
 
-const Sidebar = ({ projects }: { projects: Project[] }) => {
+const Sidebar = ({ projects, organizationId }: { projects: Project[];organizationId: string }) => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const projectId = searchParams.get("projectId");
@@ -71,8 +43,8 @@ const Sidebar = ({ projects }: { projects: Project[] }) => {
         <div className="h-16 px-space-md flex items-center justify-between border-b border-surface-container-high/30">
           <div className="flex items-center gap-space-sm group cursor-pointer">
             <span className="material-symbols-outlined text-emerald-400 text-[20px]">
-            legend_toggle
-          </span>
+              legend_toggle
+            </span>
             <Link
               href="/"
               className="font-title-md text-title-md font-bold tracking-tight text-on-surface transition-colors duration-200 group-hover:text-primary"
@@ -88,6 +60,7 @@ const Sidebar = ({ projects }: { projects: Project[] }) => {
         <ProjectSelector
           projects={projects}
           selectedProjectId={selectedProject.id}
+          organizationId={organizationId}
         />
         {/* <!-- Navigation links with smooth hover pill transitions --> */}
         <nav
@@ -95,11 +68,19 @@ const Sidebar = ({ projects }: { projects: Project[] }) => {
           id="sidebar-nav"
         >
           {navItems.map(({ href, label, icon }) => {
+            const params = new URLSearchParams();
+            params.set("projectId", selectedProject.id);
+
             const isActive =
               pathname === href || pathname.startsWith(href + "/");
+
+            const hrefNew = params.toString()
+              ? `${href}?${params.toString()}`
+              : href;
+
             return (
               <Link
-                href={href}
+                href={hrefNew}
                 key={href}
                 className={`nav-item flex items-center gap-space-sm px-3 py-2 rounded-lg transition-all duration-200 group ${isActive ? "bg-primary-container text-on-primary-container font-semibold shadow-sm shadow-primary-container/30 relative overflow-hidden" : "text-on-surface-variant hover:bg-surface-container-high/80 hover:text-on-surface font-label-md text-label-md"}`}
               >

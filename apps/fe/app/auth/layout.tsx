@@ -20,7 +20,7 @@ const AuthLayout = ({ children }: LayoutProps<"/auth">) => {
                 src="https://lh3.googleusercontent.com/aida/AEtjO1WfRtVduEPCjJH6x5O6BoFFarCMPUGwOhltq8GCkiQa5v3JmqY2fjjWOQgefCt9BdfLGF-lhhUhffAD96s2qmlMkaBErcjm_3_izYkCJqS_SdYCz4fIN34dH2Bgt4tgJdqzSuM9RgnrY6acC5SBjrADYLF1Nv_tULoNdTiVdN-98ObDAHcR41pC9gazh5_0oJC28eoNr69QNcvcInxYP10FgCRv0cwJz47W1CtUhiY5UWfsNaP-7DWPIZo"
               /> */}
             <span className="font-title-md text-title-md text-on-surface tracking-tight font-bold group-hover:text-primary transition-colors duration-200">
-              Traceforge
+              CentumTrace
             </span>
           </a>
           <a

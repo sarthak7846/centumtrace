@@ -1,14 +1,11 @@
-import DangerZone from "@/components/settings/DangerZone";
 import { resolveSelectedProject } from "@/services/api/projects";
 import Link from "next/link";
 
-type Props = {
-  searchParams: Promise<{
-    projectId?: string;
-  }>;
-};
-
-export default async function SettingsPage({ searchParams }: Props) {
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ projectId?: string; range?: Range }>;
+}) {
   const params = await searchParams;
 
   const { selectedProject } = await resolveSelectedProject(params.projectId);
@@ -79,21 +76,25 @@ export default async function SettingsPage({ searchParams }: Props) {
         </div>
       </div>
 
-      {/* <section className="space-y-5">
-        <div>
-          <h2 className="text-lg font-semibold text-destructive">
-            Danger Zone
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Actions here can permanently affect your project.
-          </p>
+      {/* All Projects */}
+      <div className="rounded-xl border bg-card p-6">
+        <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
+          <span className="text-lg">📁</span>
         </div>
 
-        <DangerZone
-          projectId={selectedProject!.id}
-          projectName={selectedProject!.name}
-        />
-      </section> */}
+        <h2 className="text-lg font-semibold">All Projects</h2>
+
+        <p className="mt-2 text-sm text-muted-foreground">
+          View, create, and manage all your organization's projects.
+        </p>
+
+        <Link
+          href={`/settings/projects?projectId=${selectedProject?.id ?? ""}`}
+          className="mt-6 inline-flex rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
+        >
+          Manage All Projects
+        </Link>
+      </div>
     </div>
   );
 }

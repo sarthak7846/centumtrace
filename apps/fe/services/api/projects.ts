@@ -4,6 +4,7 @@ import { Project } from "@/app/(signed)/dashboard/types";
 import { apiFetch } from "@/lib/api";
 import { getCurrentUser } from "./user";
 import { cache } from "react";
+import { redirect } from "next/navigation";
 
 export const getSignedInProjects = cache(async () => {
   const user = await getCurrentUser();
@@ -22,9 +23,11 @@ export const getSignedInProjects = cache(async () => {
 export async function resolveSelectedProject(projectId?: string) {
   const { projects } = await getSignedInProjects();
 
-  if (projects.length === 0) {
-    return { projects, selectedProject: null };
-  }
+  if (projects.length === 0) redirect("/onboarding");
+
+  // if (projects.length === 0) {
+  //   return { projects, selectedProject: null };
+  // }
 
   const selectedProject =
     projects.find((project) => project.id === projectId) ?? projects[0];
@@ -59,6 +62,25 @@ export async function createProject(
   return res;
 }
 
+export async function updateProject(
+  projectId: string,
+  name: string,
+  description: string,
+) {
+  const res = await apiFetch(`/project/${projectId}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      name,
+      description,
+    }),
+  });
+
+  return res;
+}
+
 export async function createAPIKey(projectId: string, name: string) {
   const res = await apiFetch(`/project/${projectId}/api-key`, {
     method: "POST",
@@ -82,18 +104,24 @@ export async function getAllAPIKeys(projectId: string) {
 }
 
 export async function deleteProject(projectId: string) {
-  // await apiFetch(`/project/${projectId}`, {
-  //   method: "DELETE",
-  // });
+  await apiFetch(`/project/${projectId}`, {
+    method: "DELETE",
+  });
 
-  // revalidatePath("/");
+  // Fetch remaining projects after deletion
+  const { projects } = await getSignedInProjects();
 
-  // // Fetch remaining projects after deletion
-  // const projects = await getSignedInProjects();
+  if (projects.length > 0) {
+    redirect(`/dashboard?projectId=${projects[0].id}`);
+  }
 
-  // if (projects.length > 0) {
-  //   redirect(`/analytics?projectId=${projects[0].id}`);
-  // }
+  redirect("/onboarding");
+}
 
-  // redirect("/onboarding");
+export async function revokeAPIKey(projectId: string, apiKeyId: string) {
+  const res = await apiFetch(`/project/${projectId}/api-key/${apiKeyId}`, {
+    method: "DELETE",
+  });
+
+  return res;
 }

@@ -25,6 +25,18 @@ export class CreateProjectDto {
   description!: string;
 }
 
+export class UpdateProjectDto {
+  @IsString()
+  @IsOptional()
+  @IsNotEmpty()
+  name!: string;
+
+  @IsString()
+  @IsOptional()
+  @IsNotEmpty()
+  description!: string;
+}
+
 export class CreateAPIKeyDto {
   @IsString()
   @IsNotEmpty()

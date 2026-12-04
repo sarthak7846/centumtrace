@@ -1,30 +1,21 @@
+import ProjectDangerZone from "@/components/project/ProjectDangerZone";
 import ApiKeysSection from "@/components/settings/APIKeysSection";
 import ProjectSettingsForm from "@/components/settings/ProjectSettingsForm";
 import { getAllAPIKeys, resolveSelectedProject } from "@/services/api/projects";
-import { notFound, redirect } from "next/navigation";
-type Props = {
-  searchParams: Promise<{
-    projectId?: string;
-  }>;
-};
+import { redirect } from "next/navigation";
 
 export default async function ProjectSettingsPage({
   searchParams,
-}: Props) {
+}: {
+  searchParams: Promise<{ projectId?: string; range?: Range }>;
+}) {
   const params = await searchParams;
 
   if (!params.projectId) {
     redirect("/settings");
   }
 
-  const { selectedProject } = await resolveSelectedProject(
-    params.projectId
-  );
-
-  if (!selectedProject) {
-    notFound();
-  }
-
+  const { selectedProject } = await resolveSelectedProject(params.projectId);
   const apiKeys = await getAllAPIKeys(selectedProject.id);
 
   return (
@@ -65,44 +56,11 @@ export default async function ProjectSettingsPage({
         />
       </section>
 
-      <div className="border-t" />
-
       {/* Danger Zone */}
-      <section className="space-y-5">
-        <div>
-          <h2 className="text-lg font-semibold text-destructive">
-            Danger Zone
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Permanently delete this project and its associated resources.
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-4 rounded-xl border border-destructive/30 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="font-medium">Delete this project</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              This action cannot be undone. Make sure you understand
-              what will happen to the project's data before proceeding.
-            </p>
-          </div>
-
-          <form
-            // action={async () => {
-            //   "use server";
-            //   const { deleteProject } = await import("./actions");
-            //   await deleteProject(selectedProject.id);
-            // }}
-          >
-            <button
-              type="submit"
-              className="rounded-md bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground hover:opacity-90"
-            >
-              Delete Project
-            </button>
-          </form>
-        </div>
-      </section>
+      <ProjectDangerZone
+        projectId={selectedProject.id}
+        projectName={selectedProject.name}
+      />
     </div>
   );
 }

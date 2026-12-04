@@ -1,5 +1,7 @@
 "use client";
 
+import { updateProject } from "@/services/api/projects";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 type Project = {
@@ -8,26 +10,19 @@ type Project = {
   description?: string | null;
 };
 
-export default function ProjectSettingsForm({
-  project,
-}: {
-  project: Project;
-}) {
+export default function ProjectSettingsForm({ project }: { project: Project }) {
   const [name, setName] = useState(project.name);
-  const [description, setDescription] = useState(
-    project.description ?? ""
-  );
+  const [description, setDescription] = useState(project.description ?? "");
 
   const [isPending, startTransition] = useTransition();
+  const router = useRouter();
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     startTransition(async () => {
-    //   await updateProject(project.id, {
-    //     name,
-    //     description,
-    //   });
+      await updateProject(project.id, name, description);
+      router.refresh();
     });
   }
 
@@ -49,10 +44,7 @@ export default function ProjectSettingsForm({
       </div>
 
       <div className="space-y-2">
-        <label
-          htmlFor="project-description"
-          className="text-sm font-medium"
-        >
+        <label htmlFor="project-description" className="text-sm font-medium">
           Description
         </label>
 
@@ -69,7 +61,7 @@ export default function ProjectSettingsForm({
       <button
         type="submit"
         disabled={isPending || !name.trim()}
-        className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+        className="rounded-md bg-blue-700 cursor-pointer px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
       >
         {isPending ? "Saving..." : "Save Changes"}
       </button>

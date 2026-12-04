@@ -1,8 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
+  Patch,
   Post,
   Query,
   Req,
@@ -13,6 +15,7 @@ import {
   CreateAPIKeyDto,
   CreateProjectDto,
   CreateTraceDto,
+  UpdateProjectDto,
 } from './dto/project.dto';
 import { User } from 'src/auth/user.decorator';
 import { UserPayload } from 'src/common/interfaces/user-payload.interface';
@@ -33,6 +36,23 @@ export class ProjectController {
     return this.projectService.createProject(dto, user.sub);
   }
 
+  @Patch(':id')
+  async updateProject(
+    @Param('id') projectId: string,
+    @Body() dto: UpdateProjectDto,
+    @User() user: UserPayload,
+  ) {
+    return this.projectService.updateProject(dto, projectId, user.sub);
+  }
+
+  @Delete(':id')
+  async deleteProject(
+    @Param('id') projectId: string,
+    @User() user: UserPayload,
+  ) {
+    return this.projectService.deleteProject(projectId, user.sub);
+  }
+
   @Post(':id/api-key')
   async createAPIKey(
     @Param('id') projectId: string,
@@ -48,6 +68,15 @@ export class ProjectController {
     @User() user: UserPayload,
   ) {
     return this.projectService.getAllAPIKeys(projectId, user.sub);
+  }
+
+  @Delete(':projectId/api-key/:id')
+  async revokeAPIKey(
+    @Param('projectId') projectId: string,
+    @Param('id') apiKeyId: string,
+    @User() user: UserPayload,
+  ) {
+    return this.projectService.revokeAPIKey(projectId, apiKeyId, user.sub);
   }
 
   @Post('trace')

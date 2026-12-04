@@ -4,13 +4,13 @@ import { getSignedInProjects } from "@/services/api/projects";
 import { redirect } from "next/navigation";
 
 const SignedLayout = async ({ children }: { children: React.ReactNode }) => {
-  const {projects} = await getSignedInProjects();
+  const { projects, organizationId } = await getSignedInProjects();
 
   if (projects.length === 0) redirect("/onboarding");
 
   return (
     <div className="bg-background min-h-screen">
-      <Sidebar projects={projects} />
+      <Sidebar projects={projects} organizationId={organizationId} />
       <div className="pl-56">
         <SignedHeader />
         <main

@@ -15,39 +15,6 @@ import ErrorsBreakdownTable from "@/components/analytics/ErrorsBreakdownTable";
 import CostBreakdownTable from "@/components/analytics/CostBreakdownTable";
 import CostTrendChart from "@/components/analytics/CostTrendChart";
 
-const errorData = [
-  { type: "Rate limit", count: 4, fill: "#f59e0b" },
-  { type: "Timeout", count: 2, fill: "#ef4444" },
-];
-
-const costTrend = [
-  { date: "Oct 21", cost: 0.014, input: 850, output: 650 },
-  { date: "Oct 22", cost: 0.019, input: 1000, output: 700 },
-  { date: "Oct 23", cost: 0.016, input: 920, output: 620 },
-  { date: "Oct 24", cost: 0.021, input: 1100, output: 800 },
-  { date: "Oct 25", cost: 0.018, input: 950, output: 700 },
-  { date: "Oct 26", cost: 0.017, input: 880, output: 680 },
-  { date: "Oct 27", cost: 0.020711, input: 1000, output: 800 },
-];
-
-const costBreakdown = [
-  { model: "GPT-5", provider: "OpenAI", tokens: 6900, cost: 0.1, share: 79.55 },
-  {
-    model: "Claude Sonnet",
-    provider: "Anthropic",
-    tokens: 1200,
-    cost: 0.018,
-    share: 14.31,
-  },
-  {
-    model: "Gemini",
-    provider: "Google",
-    tokens: 798,
-    cost: 0.007711,
-    share: 6.14,
-  },
-];
-
 function ChartEmptyLabel() {
   return (
     <div className="flex h-full items-center justify-center text-sm text-muted-foreground">

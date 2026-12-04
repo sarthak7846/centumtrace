@@ -4,7 +4,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { CreateProjectDto, CreateTraceDto } from './dto/project.dto';
+import {
+  CreateProjectDto,
+  CreateTraceDto,
+  UpdateProjectDto,
+} from './dto/project.dto';
 import { OrganizationService } from 'src/organization/organization.service';
 import { MembershipService } from 'src/membership/membership.service';
 import { createHash, randomBytes } from 'crypto';
@@ -41,6 +45,56 @@ export class ProjectService {
     };
   }
 
+  async updateProject(
+    dto: UpdateProjectDto,
+    projectId: string,
+    userId: string,
+  ) {
+    const updatedProject = await prisma.project.update({
+      where: {
+        id: projectId,
+        organization: {
+          memberships: {
+            some: {
+              userId,
+            },
+          },
+        },
+      },
+      data: {
+        name: dto.name,
+        description: dto.description,
+      },
+    });
+
+    if (!updatedProject) throw new NotFoundException('Project not found');
+
+    return {
+      data: updatedProject,
+    };
+  }
+
+  async deleteProject(projectId: string, userId: string) {
+    const deletedProject = await prisma.project.delete({
+      where: {
+        id: projectId,
+        organization: {
+          memberships: {
+            some: {
+              userId,
+            },
+          },
+        },
+      },
+    });
+
+    if (!deletedProject) throw new NotFoundException('Project not found');
+
+    return {
+      data: deletedProject,
+    };
+  }
+
   async getAllProjects(organizationId?: string) {
     const projects = await prisma.project.findMany({
       where: {
@@ -68,7 +122,7 @@ export class ProjectService {
     const rawKey = `obs_live_${randomPart}`;
     const keyHash = createHash('sha256').update(rawKey).digest('hex');
 
-    const { id } = await prisma.aPIKey.create({
+    const { id, createdAt} = await prisma.aPIKey.create({
       data: {
         projectId,
         name,
@@ -81,6 +135,7 @@ export class ProjectService {
         id,
         key: rawKey,
         name,
+        createdAt
       },
     };
   }
@@ -120,6 +175,41 @@ export class ProjectService {
     return {
       id: apiKeyEntry.id,
       projectId: apiKeyEntry.projectId,
+    };
+  }
+
+  async revokeAPIKey(projectId: string, apiKeyId: string, userId: string) {
+    const apiKey = await prisma.aPIKey.findFirst({
+      where: {
+        id: apiKeyId,
+        projectId,
+        project: {
+          organization: {
+            memberships: {
+              some: {
+                userId,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!apiKey) {
+      throw new NotFoundException('API key not found');
+    }
+
+    await prisma.aPIKey.update({
+      where: {
+        id: apiKeyId,
+      },
+      data: {
+        revokedAt: new Date(),
+      },
+    });
+
+    return {
+      message: 'API key revoked successfully',
     };
   }
 

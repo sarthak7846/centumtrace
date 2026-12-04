@@ -1,13 +1,16 @@
 "use client";
 
+import { createAPIKey, revokeAPIKey } from "@/services/api/projects";
 import { useState, useTransition } from "react";
+import DangerConfirmationDialog from "../DangerConfirmationDialog";
 
 type ApiKey = {
   id: string;
   name: string;
-  prefix: string;
+  projectId: string;
+  keyHash?: string;
   createdAt: string;
-  revokedAt?: string | null;
+  revokedAt?: string;
 };
 
 type Props = {
@@ -15,53 +18,80 @@ type Props = {
   initialApiKeys: ApiKey[];
 };
 
-export default function ApiKeysSection({
-  projectId,
-  initialApiKeys,
-}: Props) {
+function formatDateTime(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Invalid Date";
+
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const getPart = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+
+  return `${getPart("day")}-${getPart("month")}-${getPart("year")} ${getPart("hour")}:${getPart("minute")}`;
+}
+
+export default function ApiKeysSection({ projectId, initialApiKeys }: Props) {
   const [apiKeys, setApiKeys] = useState(initialApiKeys);
   const [keyName, setKeyName] = useState("");
   const [newKey, setNewKey] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [copied, setCopied] = useState(false);
+  const [showRevokeDialog, setShowRevokeDialog] = useState(false);
+  const [selectedKeyId, setSelectedKeyId] = useState<string | null>(null);
 
   function handleCreate() {
     if (!keyName.trim()) return;
 
     startTransition(async () => {
-    //   const result = await createProjectApiKey(
-    //     projectId,
-    //     keyName.trim()
-    //   );
+      const res = await createAPIKey(projectId, keyName.trim());
 
-    //   setNewKey(result.rawKey);
-    //   setApiKeys((prev) => [result.apiKey, ...prev]);
+      const apiKey = res.data;
+
+      setNewKey(apiKey.key);
+      setApiKeys((prev) => [apiKey, ...prev]);
       setKeyName("");
     });
   }
 
   function handleRevoke(apiKeyId: string) {
-    const confirmed = window.confirm(
-      "Are you sure you want to revoke this API key? Applications using it will no longer be able to send traces."
-    );
+    setSelectedKeyId(apiKeyId);
+    setShowRevokeDialog(true);
+  }
 
-    if (!confirmed) return;
+  function confirmRevoke() {
+    if (!selectedKeyId) return;
 
     startTransition(async () => {
-    //   await revokeProjectApiKey(projectId, apiKeyId);
+      try {
+        // Replace with your actual revoke API call.
+        await revokeAPIKey(projectId, selectedKeyId);
 
-      setApiKeys((prev) =>
-        prev.map((key) =>
-          key.id === apiKeyId
-            ? { ...key, revokedAt: new Date().toISOString() }
-            : key
-        )
-      );
+        setApiKeys((prev) =>
+          prev.map((key) =>
+            key.id === selectedKeyId
+              ? { ...key, revokedAt: new Date().toISOString() }
+              : key,
+          ),
+        );
+
+        setShowRevokeDialog(false);
+        setSelectedKeyId(null);
+      } catch (error) {
+        console.error("Failed to revoke API key:", error);
+      }
     });
   }
 
   async function copyKey() {
     if (newKey) {
       await navigator.clipboard.writeText(newKey);
+      setCopied(true);
     }
   }
 
@@ -108,7 +138,7 @@ export default function ApiKeysSection({
               onClick={copyKey}
               className="rounded-md border px-3 py-2 text-sm hover:bg-muted"
             >
-              Copy
+              {copied ? "Copied" : "Copy"}
             </button>
           </div>
 
@@ -131,9 +161,7 @@ export default function ApiKeysSection({
               <th className="px-4 py-3 font-medium">Key</th>
               <th className="px-4 py-3 font-medium">Created</th>
               <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 text-right font-medium">
-                Actions
-              </th>
+              <th className="px-4 py-3 text-right font-medium">Actions</th>
             </tr>
           </thead>
 
@@ -143,16 +171,18 @@ export default function ApiKeysSection({
                 <td className="px-4 py-3 font-medium">{key.name}</td>
 
                 <td className="px-4 py-3 font-mono text-muted-foreground">
-                  {key.prefix}••••••
+                  {key.keyHash?.slice(0, 5)}••••••
                 </td>
 
                 <td className="px-4 py-3 text-muted-foreground">
-                  {new Date(key.createdAt).toLocaleDateString()}
+                  {formatDateTime(key.createdAt)}
                 </td>
 
                 <td className="px-4 py-3">
                   {key.revokedAt ? (
-                    <span className="text-destructive">Revoked</span>
+                    <span className="text-destructive">
+                      Revoked at {formatDateTime(key.revokedAt)}
+                    </span>
                   ) : (
                     <span className="text-green-600">Active</span>
                   )}
@@ -186,6 +216,18 @@ export default function ApiKeysSection({
           </tbody>
         </table>
       </div>
+      {showRevokeDialog && (
+        <DangerConfirmationDialog
+          title="Revoke API Key?"
+          content="Are you sure you want to revoke this API key? Any application
+                  currently using it will immediately lose access to the API.
+                  This action cannot be undone."
+          confirmRevoke={confirmRevoke}
+          isPending={isPending}
+          setSelectedKeyId={setSelectedKeyId}
+          setShowRevokeDialog={setShowRevokeDialog}
+        />
+      )}
     </div>
   );
 }
