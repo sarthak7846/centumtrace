@@ -1,6 +1,8 @@
 "use client";
 
+import { startNavigationProgress } from "@/lib/navigation-progress";
 import { deleteProject } from "@/services/api/projects";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 interface ProjectDangerZoneProps {
@@ -15,26 +17,24 @@ export default function ProjectDangerZone({
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
   function handleDelete() {
     setError(null);
 
     startTransition(async () => {
       try {
-        await deleteProject(projectId);
-      } catch (err) {
-        // Next.js redirect uses an internal redirect mechanism.
-        // Do not swallow redirect errors.
-        if (
-          err &&
-          typeof err === "object" &&
-          "digest" in err &&
-          typeof err.digest === "string" &&
-          err.digest.startsWith("NEXT_REDIRECT")
-        ) {
-          throw err;
-        }
+        const result = await deleteProject(projectId);
+        setShowDeleteDialog(false);
+        startNavigationProgress();
 
+        if (result.nextProjectId) {
+          router.replace(`/dashboard?projectId=${result.nextProjectId}`);
+        } else {
+          router.replace("/onboarding");
+        }
+      } catch (err) {
+        console.error("Project deletion failed:", error);
         setError("Failed to delete project. Please try again.");
       }
     });
@@ -43,9 +43,7 @@ export default function ProjectDangerZone({
   return (
     <>
       <section className="rounded-xl border border-red-500/20 p-6">
-        <h2 className="text-lg font-semibold text-red-500">
-          Danger Zone
-        </h2>
+        <h2 className="text-lg font-semibold text-red-500">Danger Zone</h2>
 
         <p className="mt-2 text-sm text-gray-500">
           Permanently delete this project and its associated data.
@@ -63,21 +61,14 @@ export default function ProjectDangerZone({
       {showDeleteDialog && (
         <div className="fixed inset-0 z-9999 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl dark:bg-gray-900">
-            <h3 className="text-lg font-semibold">
-              Delete project?
-            </h3>
+            <h3 className="text-lg font-semibold">Delete project?</h3>
 
             <p className="mt-3 text-sm text-gray-500">
-              Are you sure you want to delete{" "}
-              <strong>{projectName}</strong>?
+              Are you sure you want to delete <strong>{projectName}</strong>?
               This action cannot be undone.
             </p>
 
-            {error && (
-              <p className="mt-3 text-sm text-red-500">
-                {error}
-              </p>
-            )}
+            {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
 
             <div className="mt-6 flex justify-end gap-3">
               <button

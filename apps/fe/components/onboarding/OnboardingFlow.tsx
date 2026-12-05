@@ -8,7 +8,6 @@ import OnboardingStepCard from "./OnboardingStepCard";
 import OnboardingStepIndicator from "./OnboardingStepIndicator";
 import { ApiKey, Project } from "@/app/(signed)/dashboard/types";
 
-
 export type Step = "project" | "api-key" | "integration";
 
 const steps = [
@@ -60,7 +59,6 @@ export default function OnboardingFlow({
       projectName.trim(),
       description.trim() ?? "",
     );
-    console.log("result", result, "move");
 
     setLoading(false);
 

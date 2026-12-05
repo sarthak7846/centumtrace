@@ -57,13 +57,11 @@ const ProjectSelector = ({
   };
 
   const handleProjectCreated = (project: Project) => {
-    console.log("new pro", project);
     setIsCreateDialogOpen(false);
     setIsOpen(false);
 
-    // Newly created project becomes the selected project.
     startNavigationProgress();
-    router.push(`/analytics?projectId=${encodeURIComponent(project.id)}`);
+    router.push(`/dashboard?projectId=${encodeURIComponent(project.id)}`);
     router.refresh();
   };
 

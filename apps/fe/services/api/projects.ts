@@ -5,6 +5,7 @@ import { apiFetch } from "@/lib/api";
 import { getCurrentUser } from "./user";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 
 export const getSignedInProjects = cache(async () => {
   const user = await getCurrentUser();
@@ -19,6 +20,20 @@ export const getSignedInProjects = cache(async () => {
 
   return { projects, organizationId: organization.id };
 });
+
+export async function getFreshSignedInProjects() {
+  const user = await getCurrentUser();
+
+  const organization = user.memberships[0]?.organization;
+
+  if (!organization) {
+    throw new Error("No organization found");
+  }
+
+  const projects = await getProjects(organization.id);
+
+  return { projects, organizationId: organization.id };
+}
 
 export async function resolveSelectedProject(projectId?: string) {
   const { projects } = await getSignedInProjects();
@@ -109,13 +124,13 @@ export async function deleteProject(projectId: string) {
   });
 
   // Fetch remaining projects after deletion
-  const { projects } = await getSignedInProjects();
+  const { projects } = await getFreshSignedInProjects();
 
-  if (projects.length > 0) {
-    redirect(`/dashboard?projectId=${projects[0].id}`);
-  }
+  revalidatePath("/", "layout");
 
-  redirect("/onboarding");
+  return {
+    nextProjectId: projects[0]?.id ?? null,
+  };
 }
 
 export async function revokeAPIKey(projectId: string, apiKeyId: string) {
