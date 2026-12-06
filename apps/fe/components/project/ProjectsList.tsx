@@ -27,114 +27,98 @@ export default function ProjectsList({
 
   return (
     <>
-      <div className="space-y-6">
-        {/* Header actions */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-on-surface">
-              Your Projects
-            </h2>
-
-            <p className="mt-1 text-sm text-on-surface-variant">
-              Manage the projects in your organization.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setIsDialogOpen(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-on-primary hover:opacity-90"
-          >
-            <span className="material-symbols-outlined text-[18px]">add</span>
-            Create Project
-          </button>
+      {/* <!-- 2. Section Header ("Your Projects") --> */}
+      <section
+        className="flex flex-col sm:flex-row sm:items-center anim-entry-2 sm:justify-between gap-4 pt-2 border-t border-outline/30 animate-fade-in-up"
+        style={{ animationDelay: "80ms" }}
+      >
+        <div className="space-y-1">
+          <h2 className="text-title-md font-title-md font-semibold ">
+            Your Projects
+          </h2>
+          <p className="text-body-md font-body-md ">
+            Manage the projects in your organization.
+          </p>
         </div>
+        <button
+          className="btn-shimmer cursor-pointer relative overflow-hidden inline-flex items-center justify-center gap-2 h-11 px-4 rounded-lg text-white bg-[#6063ee] text-label-md font-label-md font-semibold hover:bg-[#4648d4] hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(96,99,238,0.45)] transition-all duration-150 active:scale-95 shadow-sm"
+          id="open-create-modal-btn"
+          type="button"
+          onClick={() => setIsDialogOpen(true)}
+        >
+          <span
+            className="material-symbols-outlined text-title-md"
+            data-icon="add"
+          >
+            add
+          </span>
+          <span>Create Project</span>
+        </button>
+      </section>
+      {/* <!-- 3. 2-Column Project Cards Grid --> */}
+      <section className="grid gap-4 sm:grid-cols-2 anim-entry-3">
+        {/* <!-- Card 1: Support Bot --> */}
+        {projects.map((project) => {
+          const isSelected = project.id === selectedProjectId;
 
-        {/* Project list */}
-        {projects.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {projects.map((project) => {
-              const isSelected = project.id === selectedProjectId;
-
-              return (
-                <div
-                  key={project.id}
-                  className="rounded-xl border border-outline-variant/40 bg-surface-container/40 p-5 transition-colors hover:bg-surface-container-high"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-container-highest">
-                        <span className="material-symbols-outlined text-primary">
-                          neurology
-                        </span>
-                      </div>
-
-                      <div className="min-w-0">
-                        <h3 className="truncate font-semibold text-on-surface">
-                          {project.name}
-                        </h3>
-
-                        {isSelected && (
-                          <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-emerald-500">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                            Currently selected
+          return (
+            <article
+              className="group flex flex-col justify-between p-6 rounded-xl border border-outline/40 hover:border-[#6366f1]/70 hover:-translate-y-0.5 hover:shadow-[0_8px_28px_-6px_rgba(99,102,241,0.22)] transition-all duration-200 bg-[#0f121b] animate-fade-in-up"
+              style={{ animationDelay: "140ms" }}
+              key={project.id}
+            >
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary-container/15  border border-primary-container/30 group-hover:scale-105 group-hover:bg-primary-container/25 group-hover:shadow-[0_0_16px_rgba(99,102,241,0.3)] transition-all duration-200">
+                      <span
+                        className="material-symbols-outlined text-indigo-400 text-title-md"
+                        data-icon="neurology"
+                      >
+                        neurology
+                      </span>
+                    </div>
+                    <div>
+                      <h3 className="text-title-md font-title-md font-semibold ">
+                        {project.name}
+                      </h3>
+                      {isSelected && (
+                        <div className="inline-flex items-center gap-1.5 mt-1 px-2 py-0.5 rounded-full bg-tertiary/20 border border-tertiary-fixed-dim/30 text-caption font-caption text-tertiary-fixed-dim">
+                          <span className="relative flex h-1.5 w-1.5">
+                            <span className="radar-ping absolute inline-flex h-full w-full rounded-full bg-tertiary-fixed-dim opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-tertiary-fixed-dim"></span>
                           </span>
-                        )}
-                      </div>
+                          <span>Currently selected</span>
+                        </div>
+                      )}
                     </div>
                   </div>
-
-                  <p className="mt-4 min-h-10 text-sm text-on-surface-variant">
-                    {project.description || "No description provided."}
-                  </p>
-
-                  <div className="mt-5 flex items-center justify-between border-t border-outline-variant/30 pt-4">
-                    <Link
-                      href={`/dashboard?projectId=${encodeURIComponent(project.id)}`}
-                      className="text-sm font-medium text-on-surface-variant hover:text-primary"
-                    >
-                      Open Project in Dashboard
-                    </Link>
-
-                    <Link
-                      href={`/settings/project?projectId=${encodeURIComponent(project.id)}`}
-                      className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-                    >
-                      Settings
-                      <span className="material-symbols-outlined text-[16px]">
-                        arrow_forward
-                      </span>
-                    </Link>
-                  </div>
                 </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="rounded-xl border border-dashed border-outline-variant p-10 text-center">
-            <span className="material-symbols-outlined text-4xl text-outline">
-              folder_open
-            </span>
-
-            <h3 className="mt-3 font-semibold text-on-surface">
-              No projects yet
-            </h3>
-
-            <p className="mt-1 text-sm text-on-surface-variant">
-              Create your first project to start observing your LLM
-              applications.
-            </p>
-
-            <button
-              type="button"
-              onClick={() => setIsDialogOpen(true)}
-              className="mt-5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:opacity-90"
-            >
-              Create Your First Project
-            </button>
-          </div>
-        )}
-      </div>
+                <p className="text-body-md font-body-md ">
+                  {project.description || "No description provided."}
+                </p>
+              </div>
+              <div className="flex items-center justify-between pt-5 mt-6 border-t border-outline/30">
+                <Link
+                  className="text-label-md font-label-md   transition-colors"
+                  href={`/dashboard?projectId=${encodeURIComponent(project.id)}`}
+                >
+                  Open Project in Dashboard
+                </Link>
+                <Link
+                  className="group/link inline-flex items-center gap-1 text-label-md font-label-md  hover:text-primary-fixed transition-colors"
+                  href={`/settings/project?projectId=${encodeURIComponent(project.id)}`}
+                >
+                  <span>Settings</span>
+                  <span className="inline-block transition-transform duration-150 group-hover/link:translate-x-0.75">
+                    →
+                  </span>
+                </Link>
+              </div>
+            </article>
+          );
+        })}
+      </section>
 
       <CreateProjectDialog
         open={isDialogOpen}

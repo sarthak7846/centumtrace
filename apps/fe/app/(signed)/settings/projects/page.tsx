@@ -13,34 +13,30 @@ export default async function ProjectsPage({
 }) {
   const params = await searchParams;
 
-  const [{ projects,organizationId }, selection] = await Promise.all([
+  const [{ projects, organizationId }, selection] = await Promise.all([
     getSignedInProjects(),
     resolveSelectedProject(params.projectId),
   ]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 p-6">
-      <div>
-        <div className="flex items-center gap-2 text-sm text-on-surface-variant">
-          <span>Settings</span>
-          <span>/</span>
-          <span className="text-on-surface">Projects</span>
-        </div>
-
-        <h1 className="mt-3 text-2xl font-semibold text-on-surface">
+    <main className="flex-1 w-full max-w-6xl mx-auto p-6 mt-14 space-y-8 ">
+      <section
+        className="space-y-2 animate-fade-in-up anim-entry-1"
+        style={{ animationDelay: "0ms" }}
+      >
+        <h1 className="text-headline-md font-headline-md font-semibold ">
           Manage Projects
         </h1>
-
-        <p className="mt-1 text-sm text-on-surface-variant">
+        <p className="text-body-md font-body-md ">
           Create, view, and manage all your organization's projects.
         </p>
-      </div>
+      </section>
 
       <ProjectsList
         projects={projects}
         selectedProjectId={selection.selectedProject?.id}
         organizationId={organizationId}
       />
-    </div>
+    </main>
   );
 }

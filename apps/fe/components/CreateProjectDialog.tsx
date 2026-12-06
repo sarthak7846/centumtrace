@@ -57,82 +57,92 @@ export default function CreateProjectDialog({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-100 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+      aria-hidden="true"
+      aria-labelledby="modal-title"
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+      id="create-project-modal"
+      role="dialog"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !isPending) {
           onClose();
         }
       }}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="create-project-title"
-        className="w-full max-w-md rounded-2xl border border-outline-variant/40 bg-surface-container-high p-6 shadow-2xl"
-      >
-        <div className="flex items-start justify-between">
-          <div>
+      <div className="modal-panel w-full max-w-md rounded-xl border border-outline/50 bg-[#0f121b] p-6 shadow-2xl space-y-5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-primary-container/20 text-inverse-primary border border-primary-container/30">
+              <span
+                className="material-symbols-outlined text-title-md"
+                data-icon="add_circle"
+              >
+                add_circle
+              </span>
+            </div>
             <h2
-              id="create-project-title"
-              className="text-lg font-semibold text-on-surface"
+              className="text-title-md font-title-md font-semibold "
+              id="modal-title"
             >
-              Create a new project
+              Create New Project
             </h2>
-
-            <p className="mt-1 text-sm text-on-surface-variant">
-              Create a project to start monitoring your LLM applications.
-            </p>
           </div>
-
           <button
+            aria-label="Close modal"
+            className="p-1.5 rounded-lg text-surface-variant hover: hover:bg-surface-container-high/10 transition-colors"
+            id="close-modal-btn"
             type="button"
             onClick={onClose}
             disabled={isPending}
-            aria-label="Close dialog"
-            className="rounded-lg p-1 text-on-surface-variant hover:bg-surface-container-highest disabled:opacity-50"
           >
-            <span className="material-symbols-outlined">close</span>
+            <span
+              className="material-symbols-outlined text-title-md"
+              data-icon="close"
+            >
+              close
+            </span>
           </button>
         </div>
-
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div className="space-y-2">
+        <form
+          className="space-y-4"
+          id="create-project-form"
+          onSubmit={handleSubmit}
+        >
+          <div className="space-y-1.5">
             <label
-              htmlFor="new-project-name"
-              className="text-sm font-medium text-on-surface"
+              className="block text-label-sm font-label-sm "
+              htmlFor="project-name-input"
             >
               Project Name
             </label>
-
             <input
-              id="new-project-name"
+              className="w-full h-10 px-3 rounded-lg bg-surface-container-low/70 border border-outline/50 text-body-md  placeholder:text-[#dfe2ef]/60 focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/30 transition-all"
+              id="project-name-input"
+              placeholder="e.g., Fraud Detection Agent"
+              required
+              type="text"
               autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Production App"
               maxLength={100}
-              required
-              className="w-full rounded-lg border border-outline-variant bg-surface px-3 py-2.5 text-sm text-on-surface outline-none focus:border-primary focus:ring-1 focus:ring-primary"
             />
           </div>
-
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <label
-              htmlFor="new-project-description"
-              className="text-sm font-medium text-on-surface"
+              className="block text-label-sm font-label-sm "
+              htmlFor="project-desc-input"
             >
-              Description <span className="text-outline">(Optional)</span>
+              Description
             </label>
-
             <textarea
-              id="new-project-description"
+              className="w-full p-3 rounded-lg bg-surface-container-low/70 border border-outline/50 text-body-md  placeholder:text-[#dfe2ef]/60 focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/30 transition-all resize-none"
+              id="project-desc-input"
+              placeholder="Brief description of the LLM workflow..."
+              rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="What is this project used for?"
-              rows={3}
               maxLength={500}
-              className="w-full resize-none rounded-lg border border-outline-variant bg-surface px-3 py-2.5 text-sm text-on-surface outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-            />
+            ></textarea>
           </div>
 
           {error && (
@@ -141,20 +151,20 @@ export default function CreateProjectDialog({
             </p>
           )}
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex items-center justify-end gap-3 pt-2">
             <button
+              className="px-4 py-2 cursor-pointer rounded-lg text-label-md font-label-md  hover: hover:bg-surface-container-high/10 transition-colors"
+              id="cancel-modal-btn"
               type="button"
               onClick={onClose}
               disabled={isPending}
-              className="rounded-lg border cursor-pointer border-outline-variant px-4 py-2 text-sm font-medium text-on-surface hover:bg-surface-container-highest disabled:opacity-50"
             >
               Cancel
             </button>
-
             <button
+              className="px-4 py-2 rounded-lg bg-[#6063ee] text-white text-label-md font-label-md font-semibold hover:bg-[#4648d4] transition-all cursor-pointer active:scale-95"
               type="submit"
               disabled={isPending || !name.trim()}
-              className="rounded-lg bg-primary cursor-pointer px-4 py-2 text-sm font-medium text-on-primary hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isPending ? "Creating..." : "Create Project"}
             </button>

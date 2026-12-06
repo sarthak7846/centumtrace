@@ -135,6 +135,7 @@ export class ProjectService {
         id,
         key: rawKey,
         name,
+        keyHash,
         createdAt
       },
     };
