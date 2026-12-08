@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { UserDto } from './user.dto';
+import { UpdateUserDto, UserDto } from './user.dto';
 import { prisma } from '@centumtrace/db';
 
 @Injectable()
@@ -8,6 +8,17 @@ export class UserService {
     const res = await prisma.user.create({
       data: user,
     });
+    return res;
+  }
+
+  async updateUser(userId: string, updateUserDto: UpdateUserDto) {
+    const res = await prisma.user.update({
+      where: {
+        id: userId,
+      },
+      data: updateUserDto,
+    });
+
     return res;
   }
 

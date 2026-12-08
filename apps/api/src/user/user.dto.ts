@@ -1,3 +1,4 @@
+import { PartialType } from '@nestjs/mapped-types';
 import { IsString } from 'class-validator';
 
 export class UserDto {
@@ -10,3 +11,5 @@ export class UserDto {
   @IsString()
   name!: string;
 }
+
+export class UpdateUserDto extends PartialType(UserDto) {}
