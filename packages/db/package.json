@@ -2,9 +2,9 @@
   "name": "@centumtrace/db",
   "version": "1.0.0",
   "description": "",
-"main": "./dist/index.cjs",
+  "main": "./dist/index.cjs",
   "module": "./dist/index.js",
-  "types": "./dist/index.d.ts", 
+  "types": "./dist/index.d.ts",
   "scripts": {
     "generate": "prisma generate",
     "migrate": "prisma migrate dev",
@@ -13,12 +13,13 @@
   },
   "type": "module",
   "dependencies": {
-    "@prisma/client": "^7.9.1",
     "@prisma/adapter-pg": "^7.9.1",
+    "@prisma/client": "^7.9.1",
     "dotenv": "^17.4.2",
     "tsup": "^8.5.1"
   },
   "devDependencies": {
+    "@prisma/prisma7": "npm:prisma@7",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "^26.4.0",
     "prisma": "^7.9.1"

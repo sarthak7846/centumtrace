@@ -1,5 +1,4 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { IsString } from 'class-validator';
+import { IsNotEmpty, isNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class UserDto {
   @IsString()
@@ -12,4 +11,22 @@ export class UserDto {
   name!: string;
 }
 
-export class UpdateUserDto extends PartialType(UserDto) {}
+export class UpdateUserDto {
+  @IsOptional()
+  @IsString()
+  name!: string;
+}
+
+export class UpdatePasswordDto {
+  @IsString()
+  currentPassword!: string;
+
+  @IsString()
+  newPassword!: string;
+}
+
+export class EmailChangeDto {
+  @IsString()
+  @IsNotEmpty()
+  newEmail!: string;
+}

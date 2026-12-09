@@ -16,12 +16,35 @@ enum MembershipRole {
   MEMBER
 }
 
+enum EmailVerificationStatus {
+  PENDING
+  VERIFIED
+  // EXPIRED
+  // EXHAUSTED
+  // INVALIDATED //
+}
+
 model User {
-  id          String       @id @default(uuid())
-  name        String
-  email       String
-  password    String
-  memberships Membership[]
+  id              String       @id @default(uuid())
+  name            String
+  email           String
+  password        String
+  memberships     Membership[]
+  emailVerifiedAt DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+model EmailChangeVerification {
+  id         String                  @id @default(uuid())
+  userId     String
+  newEmail   String
+  otpHash    String
+  status     EmailVerificationStatus @default(PENDING)
+  // expiresAt  DateTime
+  attempts   Int                     @default(0)
+  lastSentAt DateTime                @default(now())
+  createdAt  DateTime                @default(now())
 }
 
 model Organization {
@@ -49,6 +72,8 @@ model Project {
   apikeys        APIKey[]
   traces         Trace[]
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 }
 
 model APIKey {
@@ -109,6 +134,7 @@ model Trace {
   metadata Json?
 
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   project Project @relation(fields: [projectId], references: [id])
   apiKey  APIKey? @relation(fields: [apiKeyId], references: [id])

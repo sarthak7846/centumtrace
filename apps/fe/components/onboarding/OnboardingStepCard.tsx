@@ -507,7 +507,7 @@ const OnboardingStepCard = ({
                 className="w-4 h-4"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2.5"
+                strokeWidth="2.5"
                 viewBox="0 0 24 24"
               >
                 <path d="M5 12h14"></path>
