@@ -19,9 +19,6 @@ enum MembershipRole {
 enum EmailVerificationStatus {
   PENDING
   VERIFIED
-  // EXPIRED
-  // EXHAUSTED
-  // INVALIDATED //
 }
 
 model User {
@@ -36,15 +33,21 @@ model User {
 }
 
 model EmailChangeVerification {
-  id         String                  @id @default(uuid())
-  userId     String
-  newEmail   String
-  otpHash    String
-  status     EmailVerificationStatus @default(PENDING)
-  // expiresAt  DateTime
-  attempts   Int                     @default(0)
-  lastSentAt DateTime                @default(now())
-  createdAt  DateTime                @default(now())
+  id       String @id @default(uuid())
+  userId   String
+  newEmail String
+  otpHash  String
+
+  status EmailVerificationStatus @default(PENDING)
+
+  attempts    Int @default(0)
+  resendCount Int @default(0)
+
+  lastSentAt DateTime @default(now())
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  @@index([userId, status])
 }
 
 model Organization {

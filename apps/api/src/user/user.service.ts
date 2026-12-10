@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  InternalServerErrorException,
   NotAcceptableException,
   NotFoundException,
   UnauthorizedException,
@@ -22,14 +23,18 @@ export class UserService {
   }
 
   async updateUser(userId: string, updateUserDto: UpdateUserDto) {
-    const res = await prisma.user.update({
+    const res = await prisma.user.updateMany({
       where: {
         id: userId,
       },
       data: updateUserDto,
     });
 
-    return res;
+    if (res.count === 0) throw new NotFoundException('User not found');
+
+    return {
+      message: 'Profile updated successfully',
+    };
   }
 
   async updatePassword(
@@ -94,77 +99,131 @@ export class UserService {
     if (!user) throw new NotFoundException('User not found');
     const newEmailNormalized = normalizeString(newEmail);
     if (newEmailNormalized === user.email)
-      throw new NotAcceptableException(
-        'Current and new email must be different',
-      );
+      throw new BadRequestException('Current and new email must be different');
 
     const existingUser = await this.findByEmail(newEmailNormalized);
-    if (existingUser)
+    if (existingUser && existingUser.id !== userId)
       throw new ConflictException('User with this email already exists');
 
-    const otp = crypto.randomInt(0, 1000000).toString().padStart(6, '0');
-    const otpHash = await bcrypt.hash(otp, 10);
+    const now = new Date();
 
     const existingRequest = await prisma.emailChangeVerification.findFirst({
       where: {
         userId,
-        newEmail: newEmailNormalized,
-        status: EmailVerificationStatus.PENDING,
+        status: {
+          in: [EmailVerificationStatus.PENDING],
+        },
       },
     });
+
+    let resendCount = 0;
 
     if (existingRequest) {
       const timeSinceLastSent =
         new Date().getTime() - existingRequest.lastSentAt.getTime();
-      const isCooldownPassed = timeSinceLastSent < 60000;
-      if (!isCooldownPassed) {
-        throw new BadRequestException('Wait for 60 sec before resending again');
-      } else if (existingRequest.attempts < 5) {
-        await prisma.emailChangeVerification.update({
-          where: {
-            id: existingRequest.id,
-          },
-          data: {
-            otpHash,
-            lastSentAt: new Date(),
-            attempts: existingRequest.attempts + 1,
-          },
-        });
 
-        return {
-          data: { otp },
-        };
-      } else if (timeSinceLastSent >= 3600000) {
-        await prisma.emailChangeVerification.update({
-          where: {
-            id: existingRequest.id,
-          },
-          data: {
-            otpHash,
-            lastSentAt: new Date(),
-            attempts: 1,
-          },
-        });
+      // Enforce 60 sec cooldown
+      if (timeSinceLastSent < 60000) {
+        const remainingSeconds = Math.ceil((60_000 - timeSinceLastSent) / 1000);
 
-        return {
-          data: { otp },
-        };
-      } else
         throw new BadRequestException(
-          "You've exhausted your resend limits. Please resend after an hour.",
+          `Please wait ${remainingSeconds} seconds before requesting another OTP`,
         );
+      }
+
+      // Enforce the one-hour generation limit.
+      const timeSinceCreated =
+        now.getTime() - existingRequest.createdAt.getTime();
+
+      if (
+        timeSinceCreated < 60 * 60 * 1000 &&
+        existingRequest.resendCount >= 4
+      ) {
+        const availableAt = new Date(
+          existingRequest.createdAt.getTime() + 60 * 60 * 1000,
+        );
+
+        const remainingMinutes = Math.ceil(
+          (availableAt.getTime() - now.getTime()) / 60_000,
+        );
+
+        throw new BadRequestException(
+          `OTP request limit reached. Please try again in approximately ${remainingMinutes} minutes.`,
+        );
+      }
+
+      // Reset resend count when the original one-hour window ends otw increment.
+      resendCount =
+        timeSinceCreated >= 60 * 60 * 1000
+          ? 0
+          : existingRequest.resendCount + 1;
     }
 
-    await prisma.emailChangeVerification.create({
-      data: {
-        userId,
-        newEmail: newEmailNormalized,
-        otpHash,
-      },
-    });
+    const otp = crypto.randomInt(0, 1_000_000).toString().padStart(6, '0');
+    const otpHash = await bcrypt.hash(otp, 10);
+    const expiresAt = new Date(now.getTime() + 5 * 60 * 1000);
+
+    let verificationRequest;
+
+    if (existingRequest) {
+      // Reuse the existing pending record
+      verificationRequest = await prisma.emailChangeVerification.update({
+        where: {
+          id: existingRequest.id,
+        },
+        data: {
+          newEmail: newEmailNormalized,
+          otpHash,
+          attempts: 0,
+          resendCount,
+          lastSentAt: now,
+          expiresAt,
+        },
+      });
+    } else {
+      verificationRequest = await prisma.emailChangeVerification.create({
+        data: {
+          userId,
+          newEmail: newEmailNormalized,
+          otpHash,
+          attempts: 0,
+          resendCount: 0,
+          lastSentAt: now,
+          expiresAt,
+        },
+      });
+    }
+
+    try {
+      //   await this.emailService.sendEmailChangeOtp(
+      //   newEmailNormalized,
+      //   otp,
+      // );
+      console.log('otp', otp);
+    } catch (error) {
+      // Avoid leaving an unsent OTP usable.
+      await prisma.emailChangeVerification.updateMany({
+        where: {
+          id: verificationRequest.id,
+          otpHash,
+          status: EmailVerificationStatus.PENDING,
+        },
+        data: {
+          expiresAt: now,
+        },
+      });
+
+      throw new InternalServerErrorException(
+        'Unable to send verification email. Please try again.',
+      );
+    }
 
     return {
-      data: { otp },
+      data: {
+        message: 'Verification OTP sent successfully',
+        expiresIn: 300,
+        resendAvailableIn: 60,
+      },
     };
   }
 
@@ -187,29 +246,85 @@ export class UserService {
       },
     });
 
-    if (!existingRequest) throw new BadRequestException('No otp requested');
+    if (!existingRequest)
+      throw new BadRequestException(
+        'No pending email verification request found',
+      );
 
-    if (new Date().getTime() - existingRequest.lastSentAt.getTime() >= 300000) {
-      throw new BadRequestException('Invalid otp');
+    const now = new Date();
+
+    if (now >= existingRequest.expiresAt)
+      throw new BadRequestException(
+        'OTP has expired. Please request a new one.',
+      );
+
+    if (existingRequest.attempts >= 5) {
+      throw new BadRequestException(
+        'Maximum OTP attempts reached. Please request a new OTP.',
+      );
     }
 
-    const isOtpValid = await bcrypt.compare(
-      otp,
-      existingRequest.otpHash,
-    );
+    // Validate OTP format.
+    if (!/^\d{6}$/.test(otp)) {
+      throw new BadRequestException('Invalid OTP');
+    }
 
-    if (!isOtpValid) throw new BadRequestException('Invalid otp');
+    const isOtpValid = await bcrypt.compare(otp, existingRequest.otpHash);
 
-    await Promise.all([
-      prisma.emailChangeVerification.update({
+    if (!isOtpValid) {
+      const nextAttempts = existingRequest.attempts + 1;
+
+      await prisma.emailChangeVerification.updateMany({
         where: {
           id: existingRequest.id,
+          status: EmailVerificationStatus.PENDING,
+          attempts: existingRequest.attempts,
+        },
+        data: {
+          attempts: {
+            increment: 1,
+          },
+        },
+      });
+
+      if (nextAttempts >= 5) {
+        throw new BadRequestException(
+          'Maximum OTP attempts reached. Please request a new OTP.',
+        );
+      }
+      throw new BadRequestException('Invalid OTP');
+    }
+
+    // Recheck email availability.
+    const existingUser = await this.findByEmail(existingRequest.newEmail);
+
+    if (existingUser && existingUser.id !== userId) {
+      throw new ConflictException('This email address is already registered');
+    }
+
+    // Update user email and verification status atomically
+    await prisma.$transaction(async (tx) => {
+      const verificationUpdate = await tx.emailChangeVerification.updateMany({
+        where: {
+          id: existingRequest.id,
+          status: EmailVerificationStatus.PENDING,
+          otpHash: existingRequest.otpHash,
+          attempts: existingRequest.attempts,
+          expiresAt: {
+            gt: new Date(),
+          },
         },
         data: {
           status: EmailVerificationStatus.VERIFIED,
         },
-      }),
-      prisma.user.update({
+      });
+
+      if (verificationUpdate.count === 0)
+        throw new BadRequestException(
+          'OTP is no longer valid. Please request a new one.',
+        );
+
+      await tx.user.update({
         where: {
           id: userId,
         },
@@ -217,12 +332,13 @@ export class UserService {
           email: existingRequest.newEmail,
           emailVerifiedAt: new Date(),
         },
-      }),
-    ]);
+      });
+    });
 
     return {
       data: {
         message: 'Email verified successfully',
+        email: existingRequest.newEmail,
       },
     };
   }

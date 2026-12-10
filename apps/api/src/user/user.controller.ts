@@ -35,6 +35,7 @@ export class UserController {
       newPassword,
     );
   }
+
   @Post('me/email-change/request')
   async requestEmailChange(
     @User() user: UserPayload,

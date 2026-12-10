@@ -1,3 +1,4 @@
+import AccountSettingsForm from "@/components/settings/AccountSettingsForm";
 import { getCurrentUser } from "@/services/api/user";
 
 export default async function AccountSettingsPage() {
@@ -12,21 +13,7 @@ export default async function AccountSettingsPage() {
         </p>
       </div>
 
-      <div className="rounded-xl border p-6">
-        <h2 className="text-lg font-semibold">Profile Information</h2>
-
-        <div className="mt-6 space-y-4">
-          <div>
-            <p className="text-sm text-muted-foreground">Name</p>
-            <p className="mt-1 font-medium">{user.name}</p>
-          </div>
-
-          <div>
-            <p className="text-sm text-muted-foreground">Email</p>
-            <p className="mt-1 font-medium">{user.email}</p>
-          </div>
-        </div>
-      </div>
+      <AccountSettingsForm initialName={user.name} initialEmail={user.email} />
     </div>
   );
 }
