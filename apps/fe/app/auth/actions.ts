@@ -22,14 +22,11 @@ export async function authAction(mode: AuthMode, _: any, formData: FormData) {
         };
       }
 
-      const res = await axios.post(
-        `${apiUrl}/auth/signup`,
-        {
-          name,
-          email,
-          password,
-        },
-      );
+      const res = await axios.post(`${apiUrl}/auth/signup`, {
+        name,
+        email,
+        password,
+      });
 
       console.log("redircting", res.data);
 
@@ -45,14 +42,16 @@ export async function authAction(mode: AuthMode, _: any, formData: FormData) {
         email,
         password,
       },
-      {
-        withCredentials: true,
-      },
     );
     const token = res.data.access_token;
     if (token) {
       const cookieStore = await cookies();
-      cookieStore.set("token", token);
+      cookieStore.set("token", token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+      });
     }
   } catch (error: any) {
     console.log("error", error?.response?.data);

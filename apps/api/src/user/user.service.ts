@@ -70,9 +70,8 @@ export class UserService {
     });
 
     return {
-      data: {
-        message: 'Password changed successfully',
-      },
+      success: true,
+      message: 'Password changed successfully',
     };
   }
 
@@ -219,11 +218,10 @@ export class UserService {
     }
 
     return {
-      data: {
-        message: 'Verification OTP sent successfully',
-        expiresIn: 300,
-        resendAvailableIn: 60,
-      },
+      success: true,
+      message: 'Verification OTP sent successfully',
+      expiresIn: 300,
+      resendAvailableIn: 60,
     };
   }
 
@@ -336,10 +334,9 @@ export class UserService {
     });
 
     return {
-      data: {
-        message: 'Email verified successfully',
-        email: existingRequest.newEmail,
-      },
+      success: true,
+      message: 'Email verified successfully',
+      email: existingRequest.newEmail,
     };
   }
 

@@ -329,6 +329,7 @@ export default function AccountSettingsForm({
               type="password"
               autoComplete="current-password"
               value={currentPassword}
+              required
               onChange={(e) => setCurrentPassword(e.target.value)}
               className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
             />
@@ -344,6 +345,7 @@ export default function AccountSettingsForm({
               type="password"
               autoComplete="new-password"
               value={newPassword}
+              required
               onChange={(e) => setNewPassword(e.target.value)}
               className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
             />
@@ -359,6 +361,7 @@ export default function AccountSettingsForm({
               type="password"
               autoComplete="new-password"
               value={confirmPassword}
+              required
               onChange={(e) => setConfirmPassword(e.target.value)}
               className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
             />
