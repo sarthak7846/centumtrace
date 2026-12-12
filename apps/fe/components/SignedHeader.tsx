@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useState } from "react";
 import { signOutAction } from "@/app/auth/actions";
+import Link from "next/link";
 
 const SignedHeader = () => {
   const [open, setOpen] = useState(false);
@@ -141,16 +142,16 @@ const SignedHeader = () => {
                   </span>
                   <span>Your Profile</span>
                 </a>
-                <a
+                <Link
                   className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/70 transition-all duration-150 font-label-sm text-label-sm group"
-                  href="#"
+                  href="/settings/account"
                   role="menuitem"
                 >
                   <span className="material-symbols-outlined text-[18px] text-outline group-hover:text-primary transition-colors">
                     settings
                   </span>
                   <span>Account Settings</span>
-                </a>
+                </Link>
                 <a
                   className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/70 transition-all duration-150 font-label-sm text-label-sm group"
                   href="#"

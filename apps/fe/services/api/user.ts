@@ -40,7 +40,7 @@ export async function requestEmailChange(newEmail: string) {
   });
 }
 
-export async function verifyEmailChange(otp: string): Promise<ActionResult> {
+export async function verifyEmailChange(otp: string) {
   return apiFetch("/user/me/email-change/verify", {
     method: "POST",
     body: JSON.stringify({ otp }),
@@ -50,7 +50,7 @@ export async function verifyEmailChange(otp: string): Promise<ActionResult> {
 export async function changePassword(
   currentPassword: string,
   newPassword: string,
-): Promise<ActionResult> {
+) {
   return apiFetch("/user/me/password", {
     method: "PATCH",
     body: JSON.stringify({

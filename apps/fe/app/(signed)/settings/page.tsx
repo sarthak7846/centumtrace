@@ -21,7 +21,7 @@ export default async function SettingsPage({
         </p>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <section className="anim-entry-2 group settings-card animate-entrance delay-100 flex flex-col justify-between p-6 rounded-xl bg-[#0f1424] border border-outline/25">
+        <section className="anim-entry-2 group settings-card delay-100 flex flex-col justify-between p-6 rounded-xl bg-[#0f1424] border border-outline/25">
           <div>
             <div className="w-10 h-10 rounded-lg bg-primary-container/15 border border-primary-container/30 flex items-center justify-center mb-4 transition-all duration-200 group-hover:scale-105 group-hover:bg-primary-container/25 group-hover:border-primary-container/50 group-hover:shadow-md group-hover:shadow-primary-container/20">
               <span
