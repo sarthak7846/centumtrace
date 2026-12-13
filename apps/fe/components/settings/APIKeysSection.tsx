@@ -103,7 +103,7 @@ export default function ApiKeysSection({ projectId, initialApiKeys }: Props) {
   }
 
   return (
-    <>
+    <section id='api-keys'>
       <div className="flex items-center gap-3 w-full">
         <input
           className="h-10 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant text-[#dfe2ef] placeholder-on-surface-variant/60 font-body-md text-body-md focus:outline-none focus:border-[#c0c1ff] focus:ring-2 focus:ring-[#c0c1ff]/20 transition-all flex-1 w-full"
@@ -243,6 +243,6 @@ export default function ApiKeysSection({ projectId, initialApiKeys }: Props) {
           setShowRevokeDialog={setShowRevokeDialog}
         />
       )}
-    </>
+    </section>
   );
 }

@@ -3,10 +3,26 @@
 import { useRef, useEffect, useState } from "react";
 import { signOutAction } from "@/app/auth/actions";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Project } from "@/app/(signed)/dashboard/types";
 
-const SignedHeader = () => {
+const SignedHeader = ({
+  projects,
+  currentUser,
+}: {
+  projects: Project[];
+  currentUser: {
+    name: string;
+    email: string;
+  };
+}) => {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const searchParams = useSearchParams();
+  const projectId = searchParams.get("projectId");
+
+  const selectedProject =
+    projects.find((project) => project.id === projectId) ?? projects[0];
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -59,7 +75,7 @@ const SignedHeader = () => {
             <span className="font-medium">Live Stream Active</span>
           </div> */}
         {/* <!-- Docs link --> */}
-        <a
+        {/* <a
           className="hidden sm:flex items-center gap-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60 px-2.5 py-1.5 rounded-lg transition-all duration-200 font-label-sm text-label-sm"
           href="#"
         >
@@ -67,9 +83,9 @@ const SignedHeader = () => {
             library_books
           </span>
           Docs
-        </a>
+        </a> */}
         {/* <!-- Notification bell with badge --> */}
-        <button
+        {/* <button
           className="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200 active:scale-95"
           title="Notifications"
         >
@@ -77,7 +93,7 @@ const SignedHeader = () => {
             notifications
           </span>
           <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error shadow-[0_0_6px_rgba(255,180,171,0.8)]"></span>
-        </button>
+        </button> */}
         {/* <!-- Profile Avatar --> */}
         <div className="relative flex items-center pl-space-xs" ref={menuRef}>
           <button
@@ -90,12 +106,16 @@ const SignedHeader = () => {
             onClick={() => setOpen((prev) => !prev)}
           >
             <div className="relative">
-              <img
-                alt="Alex Chen - Workspace Admin"
-                className="w-8 h-8 rounded-full object-cover ring-2 ring-primary/30 group-hover:ring-primary group-focus:ring-primary transition-all duration-200"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuBexmCtFz_y9fXMf3gAyPAtk5mp-xmd_XNpidjqQAblAjz-OTVyzz43acJ25lam8eqc88T7h2Vt4KjmAmImQyY-u5R-RTQjzdPZvRnAc_dmvQI7YOk0B_3dEIhgwhmAuFknofe5TmI8lkIynWknF9hWcHYXHrHiSfOCKN3AI9_XUIzka7BHjbJILZpQNC4DkFn0cPTnsXkG8jJsj83-QJD-gMybzQv-Hk8IpOkjVUkzCLoUuM6UXej5Vw"
-              />
-              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-surface"></span>
+              <div className="w-9 h-9 rounded-full bg-primary/10 text-primary ring-1 ring-primary/40 flex items-center justify-center text-sm font-semibold">
+                {currentUser.name
+                  .trim()
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((part) => part[0])
+                  .join("")
+                  .toUpperCase()}
+              </div>
+              {/* <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-surface"></span> */}
             </div>
           </button>
           {/* <!-- Profile Dropdown Menu --> */}
@@ -109,30 +129,33 @@ const SignedHeader = () => {
               {/* <!-- User Profile Header --> */}
               <div className="px-3.5 py-3 border-b border-surface-container-high/50 flex items-center gap-3">
                 <div className="relative shrink-0">
-                  <img
-                    alt="Ricky"
-                    className="w-9 h-9 rounded-full object-cover ring-1 ring-primary/40"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuBexmCtFz_y9fXMf3gAyPAtk5mp-xmd_XNpidjqQAblAjz-OTVyzz43acJ25lam8eqc88T7h2Vt4KjmAmImQyY-u5R-RTQjzdPZvRnAc_dmvQI7YOk0B_3dEIhgwhmAuFknofe5TmI8lkIynWknF9hWcHYXHrHiSfOCKN3AI9_XUIzka7BHjbJILZpQNC4DkFn0cPTnsXkG8jJsj83-QJD-gMybzQv-Hk8IpOkjVUkzCLoUuM6UXej5Vw"
-                  />
-                  <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-surface-container-low"></span>
+                  <div className="w-9 h-9 rounded-full bg-primary/10 text-primary ring-1 ring-primary/40 flex items-center justify-center text-sm font-semibold">
+                    {currentUser.name
+                      .trim()
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((part) => part[0])
+                      .join("")
+                      .toUpperCase()}
+                  </div>
                 </div>
                 <div className="flex flex-col min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
                     <span className="font-label-md text-label-md font-semibold text-on-surface truncate">
-                      Ricky
+                      {currentUser.name}
                     </span>
-                    <span className="font-caption text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium border border-primary/20 shrink-0">
+                    {/* <span className="font-caption text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium border border-primary/20 shrink-0">
                       Admin
-                    </span>
+                    </span> */}
                   </div>
                   <span className="font-caption text-caption text-outline truncate">
-                    ricky@centumtrace.ai
+                    {currentUser.email}
                   </span>
                 </div>
               </div>
               {/* <!-- Menu Action Links --> */}
               <div className="p-1.5 flex flex-col gap-0.5">
-                <a
+                {/* <a
                   className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/70 transition-all duration-150 font-label-sm text-label-sm group"
                   href="#"
                   role="menuitem"
@@ -141,7 +164,7 @@ const SignedHeader = () => {
                     account_circle
                   </span>
                   <span>Your Profile</span>
-                </a>
+                </a> */}
                 <Link
                   className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/70 transition-all duration-150 font-label-sm text-label-sm group"
                   href="/settings/account"
@@ -152,19 +175,31 @@ const SignedHeader = () => {
                   </span>
                   <span>Account Settings</span>
                 </Link>
-                <a
+                <Link
                   className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/70 transition-all duration-150 font-label-sm text-label-sm group"
-                  href="#"
+                  href="/settings/projects"
+                  role="menuitem"
+                >
+                  <span className="material-symbols-outlined text-[18px] text-outline group-hover:text-tertiary transition-colors">
+                    folder_managed
+                  </span>
+                  <div className="flex items-center justify-between flex-1">
+                    <span>Manage Projects</span>
+                  </div>
+                </Link>
+                <Link
+                  className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/70 transition-all duration-150 font-label-sm text-label-sm group"
+                  href={`/settings/project?projectId=${selectedProject.id}#api-keys`}
                   role="menuitem"
                 >
                   <span className="material-symbols-outlined text-[18px] text-outline group-hover:text-tertiary transition-colors">
                     key
                   </span>
                   <div className="flex items-center justify-between flex-1">
-                    <span>API Keys &amp; Telemetry</span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    <span>API Keys</span>
+                    {/* <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> */}
                   </div>
-                </a>
+                </Link>
               </div>
               {/* <!-- Divider --> */}
               <div className="my-1 border-t border-surface-container-high/50 mx-1.5"></div>
@@ -176,9 +211,9 @@ const SignedHeader = () => {
                   role="menuitem"
                 >
                   <span className="material-symbols-outlined text-[18px] text-outline group-hover:text-primary transition-colors">
-                    help
+                    menu_book
                   </span>
-                  <span>Documentation &amp; Support</span>
+                  <span>Documentation</span>
                 </a>
               </div>
               {/* <!-- Divider --> */}

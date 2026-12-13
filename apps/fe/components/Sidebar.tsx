@@ -28,7 +28,13 @@ const navItems = [
   },
 ] as const;
 
-const Sidebar = ({ projects, organizationId }: { projects: Project[];organizationId: string }) => {
+const Sidebar = ({
+  projects,
+  organizationId,
+}: {
+  projects: Project[];
+  organizationId: string;
+}) => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const projectId = searchParams.get("projectId");

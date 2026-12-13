@@ -18,7 +18,7 @@ export const getSignedInProjects = cache(async () => {
 
   const projects = await getProjects(organization.id);
 
-  return { projects, organizationId: organization.id };
+  return { projects, organizationId: organization.id, user };
 });
 
 export async function getFreshSignedInProjects() {
