@@ -117,7 +117,7 @@ export function AuthForm({ mode }: AuthFormProps) {
           <div className="lg:col-span-6 xl:col-span-6 flex flex-col justify-center w-full max-w-xl mx-auto lg:mx-0">
             {/* <!-- Header Group --> */}
             <div className="flex flex-col gap-space-xs mb-space-lg entrance-fade delay-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-container/30 border border-secondary/20 shadow-sm w-fit transition-transform duration-200 hover:scale-105">
+              {/* <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-container/30 border border-secondary/20 shadow-sm w-fit transition-transform duration-200 hover:scale-105">
                 <span
                   className="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"
                   style={{ animation: "badgePulse 2s infinite" }}
@@ -125,11 +125,11 @@ export function AuthForm({ mode }: AuthFormProps) {
                 <span className="font-caption text-caption text-secondary tracking-wide uppercase font-semibold">
                   Full Tracing Suite Access • 14-Day Trial
                 </span>
-              </div>
+              </div> */}
               <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight mt-1 bg-linear-to-r from-on-surface via-on-surface to-on-surface-variant bg-clip-text">
                 {mode === "signin"
                   ? "Welcome back"
-                  : "Start your AI observability trial"}
+                  : "Start your LLM observability journey"}
               </h1>
               <p className="font-body-md text-body-md text-on-surface-variant">
                 No credit card required. Connect your OpenAI, Anthropic, or
@@ -217,15 +217,16 @@ export function AuthForm({ mode }: AuthFormProps) {
                       ✦
                     </span>
                     <span className="font-label-sm text-label-sm text-secondary-fixed font-semibold tracking-wide">
-                      Built for Engineering Teams
+                      Built for AI Developers
                     </span>
                   </div>
                   <h2 className="font-headline-md text-headline-md text-on-surface tracking-tight bg-linear-to-r from-on-surface via-on-surface to-on-surface-variant bg-clip-text">
                     Full visibility into your AI stack
                   </h2>
                   <p className="font-body-md text-body-md text-on-surface-variant">
-                    Trace every request, catch latency spikes, and monitor model
-                    performance in real time.
+                    Track LLM requests, inspect inputs and outputs, monitor
+                    latency, and understand token usage and costs from one
+                    unified dashboard.
                   </p>
                 </div>
                 {/* <!-- Interactive Feature Checklist Items with Hover Glows --> */}
@@ -237,7 +238,7 @@ export function AuthForm({ mode }: AuthFormProps) {
                       </span>
                     </div>
                     <span className="font-title-md text-title-md text-on-surface text-[15px] font-semibold transition-colors duration-200 group-hover/item:text-primary-fixed">
-                      Instant trace latency &amp; error logging
+                      End-to-end LLM request visibility
                     </span>
                   </div>
                   <div className="group/item flex items-center gap-3 p-3 rounded-xl bg-surface-container/60 hover:bg-surface-container border border-transparent hover:border-primary/30 transition-all duration-300 hover:translate-x-1 hover:shadow-lg hover:shadow-primary/5 cursor-default entrance-fade delay-5">
@@ -247,7 +248,7 @@ export function AuthForm({ mode }: AuthFormProps) {
                       </span>
                     </div>
                     <span className="font-title-md text-title-md text-on-surface text-[15px] font-semibold transition-colors duration-200 group-hover/item:text-primary-fixed">
-                      Automated prompt evaluation &amp; guardrails
+                      Latency and error monitoring
                     </span>
                   </div>
                   <div className="group/item flex items-center gap-3 p-3 rounded-xl bg-surface-container/60 hover:bg-surface-container border border-transparent hover:border-primary/30 transition-all duration-300 hover:translate-x-1 hover:shadow-lg hover:shadow-primary/5 cursor-default entrance-fade delay-6">
@@ -257,14 +258,24 @@ export function AuthForm({ mode }: AuthFormProps) {
                       </span>
                     </div>
                     <span className="font-title-md text-title-md text-on-surface text-[15px] font-semibold transition-colors duration-200 group-hover/item:text-primary-fixed">
-                      Token usage &amp; cost optimization
+                      Token usage and cost tracking
+                    </span>
+                  </div>
+                  <div className="group/item flex items-center gap-3 p-3 rounded-xl bg-surface-container/60 hover:bg-surface-container border border-transparent hover:border-primary/30 transition-all duration-300 hover:translate-x-1 hover:shadow-lg hover:shadow-primary/5 cursor-default entrance-fade delay-6">
+                    <div className="shrink-0 w-6 h-6 rounded-full bg-linear-to-tr from-primary to-tertiary flex items-center justify-center text-on-primary shadow-sm transition-transform duration-300 group-hover/item:scale-110 group-hover/item:rotate-6">
+                      <span className="material-symbols-outlined text-[15px] font-bold">
+                        check
+                      </span>
+                    </div>
+                    <span className="font-title-md text-title-md text-on-surface text-[15px] font-semibold transition-colors duration-200 group-hover/item:text-primary-fixed">
+                      Detailed trace inspection
                     </span>
                   </div>
                 </div>
               </div>
             </div>
             {/* <!-- Social Proof Metrics Bar with Interactive Cards & Animated Reveal --> */}
-            <div className="grid grid-cols-3 gap-3 p-4 rounded-xl bg-surface-container-low/60 border border-outline-variant/30 backdrop-blur text-center entrance-fade delay-7">
+            {/* <div className="grid grid-cols-3 gap-3 p-4 rounded-xl bg-surface-container-low/60 border border-outline-variant/30 backdrop-blur text-center entrance-fade delay-7">
               <div className="group/stat p-2 rounded-lg transition-all duration-300 hover:bg-surface-container/60 hover:scale-[1.03]">
                 <span
                   className="counter font-headline-md text-headline-md text-primary font-bold block transition-transform duration-300 group-hover/stat:scale-105"
@@ -303,7 +314,7 @@ export function AuthForm({ mode }: AuthFormProps) {
                   Tracing Overhead
                 </p>
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

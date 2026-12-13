@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const AuthLayout = ({ children }: LayoutProps<"/auth">) => {
   return (
     <div className="bg-background font-body-md text-on-surface min-h-screen relative flex flex-col justify-between selection:bg-primary-container selection:text-on-primary-container overflow-x-hidden">
@@ -10,7 +12,7 @@ const AuthLayout = ({ children }: LayoutProps<"/auth">) => {
       <header className="relative z-10 w-full entrance-fade delay-1">
         <div className="max-w-7xl mx-auto px-6 lg:px-12 h-16 flex items-center justify-between">
           <a
-            className="flex items-center gap-space-sm group transition-transform duration-300 hover:scale-[1.02]"
+            className="flex items-center gap-space-sm group transition-transform duration-300"
             data-path="sign-in"
             href="#"
           >
@@ -19,19 +21,22 @@ const AuthLayout = ({ children }: LayoutProps<"/auth">) => {
                 className="h-8 w-auto object-contain transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110"
                 src="https://lh3.googleusercontent.com/aida/AEtjO1WfRtVduEPCjJH6x5O6BoFFarCMPUGwOhltq8GCkiQa5v3JmqY2fjjWOQgefCt9BdfLGF-lhhUhffAD96s2qmlMkaBErcjm_3_izYkCJqS_SdYCz4fIN34dH2Bgt4tgJdqzSuM9RgnrY6acC5SBjrADYLF1Nv_tULoNdTiVdN-98ObDAHcR41pC9gazh5_0oJC28eoNr69QNcvcInxYP10FgCRv0cwJz47W1CtUhiY5UWfsNaP-7DWPIZo"
               /> */}
+            <span className="material-symbols-outlined text-emerald-400 text-[20px]">
+              legend_toggle
+            </span>
             <span className="font-title-md text-title-md text-on-surface tracking-tight font-bold group-hover:text-primary transition-colors duration-200">
               CentumTrace
             </span>
           </a>
-          <a
+          <Link
             className="group inline-flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all duration-200 py-space-xs px-space-sm rounded-lg hover:bg-surface-container-high/80 backdrop-blur-sm border border-transparent hover:border-outline-variant/40"
-            href="#"
+            href="/"
           >
             <span className="material-symbols-outlined text-[10px] transition-transform duration-200 group-hover:-translate-x-1">
               arrow_back
             </span>
             <span className="">Back to website</span>
-          </a>
+          </Link>
         </div>
       </header>
       {children}
@@ -39,10 +44,11 @@ const AuthLayout = ({ children }: LayoutProps<"/auth">) => {
         <div className="max-w-7xl mx-auto px-6 lg:px-12 py-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-md font-label-sm text-label-sm text-on-surface-variant">
           <div className="flex items-center gap-space-xs">
             <span className="">
-              © {new Date().getFullYear()} Traceforge Technologies, Inc. All rights reserved.
+              © {new Date().getFullYear()} CentumTrace, Inc. All
+              rights reserved.
             </span>
           </div>
-          <nav
+          {/* <nav
             className="flex items-center gap-space-lg"
             data-active-classes="text-on-surface font-semibold"
           >
@@ -74,7 +80,7 @@ const AuthLayout = ({ children }: LayoutProps<"/auth">) => {
             >
               Status
             </a>
-          </nav>
+          </nav> */}
         </div>
       </footer>
     </div>

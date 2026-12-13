@@ -39,7 +39,7 @@ export class UserService {
 
   async updatePassword(
     userId: string,
-    currentPassword: string,
+    currentPassword: string | undefined,
     newPassword: string,
   ) {
     const user = await prisma.user.findUnique({
@@ -53,13 +53,24 @@ export class UserService {
 
     if (!user) throw new NotFoundException('User not found');
 
-    const isPasswordValid = await bcrypt.compare(
-      currentPassword,
-      user.password,
-    );
-    if (!isPasswordValid) throw new UnauthorizedException();
+    // Existing password users must provide their current password.
+    if (user.password) {
+      if (!currentPassword) {
+        throw new BadRequestException('Current password is required');
+      }
+
+      const isPasswordValid = await bcrypt.compare(
+        currentPassword,
+        user.password,
+      );
+
+      if (!isPasswordValid) {
+        throw new UnauthorizedException('Current password is incorrect');
+      }
+    }
 
     const hashedPassword = await bcrypt.hash(newPassword, 10);
+
     await prisma.user.update({
       where: {
         id: userId,
@@ -71,7 +82,9 @@ export class UserService {
 
     return {
       success: true,
-      message: 'Password changed successfully',
+      message: user.password
+        ? 'Password changed successfully'
+        : 'Password set successfully',
     };
   }
 
