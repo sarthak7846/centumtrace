@@ -2,13 +2,13 @@ import { OpenAIAdapter } from "./providers/open-ai-adapter";
 import { ProviderAdapter } from "./providers/provider-adapter";
 import { Trace } from "./trace";
 import { Transport } from "./transport";
-import { ObserveConfig, StartTracePayload } from "./types";
+import { CentumTraceConfig, StartTracePayload } from "./types";
 
-export class Observe {
+export class CentumTrace {
   private readonly transport: Transport;
   private readonly adapters: Record<string, ProviderAdapter>;
 
-  constructor(config: ObserveConfig) {
+  constructor(config: CentumTraceConfig) {
     this.transport = new Transport(
       config.apiKey,
       config.baseUrl ?? "http://localhost:8000",
@@ -20,7 +20,7 @@ export class Observe {
 
   startTrace(options: StartTracePayload) {
     const adapter = this.adapters[options.provider];
-    
+
     if (!adapter) {
       throw new Error(`Unsupported provider: ${options.provider}`);
     }

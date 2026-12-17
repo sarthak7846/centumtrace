@@ -1,12 +1,12 @@
 import dotenv from "dotenv";
 import path from "path";
-import { Observe } from "@observe/sdk";
+import { CentumTrace } from "@centumtrace/sdk";
 import { generateTrace } from "./simulator";
 
 dotenv.config({ path: path.resolve(import.meta.dirname, "../../../.env") });
 
-const observe = new Observe({
-  apiKey: process.env.OBSERVE_API_KEY_RICKY!,
+const centumTrace = new CentumTrace({
+  apiKey: process.env.CENTUMTRACE_API_KEY_ABHILLS!,
   baseUrl: process.env.OBSERVE_API_URL!,
 });
 
@@ -41,7 +41,7 @@ while (Date.now() - startTime < durationMs) {
   for (let i = 0; i < requestsPerSecond; i++) {
     generated++;
 
-    const request = generateTrace(observe, config)
+    const request = generateTrace(centumTrace, config)
       .then(() => {})
       .catch(() => {
         failed++;

@@ -6,12 +6,12 @@ import { Kafka } from "kafkajs";
 dotenv.config({ path: path.resolve(import.meta.dirname, "../../../.env") });
 
 const kafka = new Kafka({
-  clientId: "observe-analytics-worker",
+  clientId: "centumtrace-analytics-worker",
   brokers: ["localhost:9092"],
 });
 
 const consumer = kafka.consumer({
-  groupId: "observe-trace-worker",
+  groupId: "centumtrace-trace-worker",
 });
 
 const ingestionLatencies: number[] = [];

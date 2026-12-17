@@ -199,7 +199,7 @@ importers:
 
   apps/basic-consumer:
     dependencies:
-      '@observe/sdk':
+      '@centumtrace/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
       dotenv:
@@ -294,7 +294,7 @@ importers:
 
   apps/traffic-simulator:
     dependencies:
-      '@observe/sdk':
+      '@centumtrace/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
       dotenv:

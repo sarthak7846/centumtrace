@@ -10,7 +10,7 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
         transport: Transport.KAFKA,
         options: {
           client: {
-            clientId: 'observe-api',
+            clientId: 'centumtrace-api',
             brokers: ['localhost:9092'],
           },
           // consumer: {

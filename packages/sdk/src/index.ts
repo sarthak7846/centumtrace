@@ -1,6 +1,6 @@
-export { Observe } from "./client";
+export { CentumTrace } from "./client";
 export type {
-  ObserveConfig,
+  CentumTraceConfig,
   StartTracePayload,
   EndTracePayload,
 } from "./types";

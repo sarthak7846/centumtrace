@@ -1,4 +1,4 @@
-export interface ObserveConfig {
+export interface CentumTraceConfig {
   apiKey: string;
   baseUrl?: string;
 }

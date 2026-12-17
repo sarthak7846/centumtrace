@@ -10,7 +10,7 @@
     "start": "npx tsc -b && node dist/index.js"
   },
   "dependencies": {
-    "@observe/sdk": "workspace:*",
+    "@centumtrace/sdk": "workspace:*",
     "dotenv": "^17.4.2",
     "openai": "^7.5.0",
     "typescript": "^7.0.2"

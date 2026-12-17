@@ -1,4 +1,4 @@
-import { Observe } from "@observe/sdk";
+import { CentumTrace } from "@centumtrace/sdk";
 
 interface SimulationConfig {
   requestsPerSecond: number;
@@ -17,13 +17,13 @@ function sleep(ms: number) {
 }
 
 export const generateTrace = async (
-  observe: Observe,
+  centumTrace: CentumTrace,
   config: SimulationConfig,
 ) => {
   const model = "gpt-5.4-mini-2026-03-17";
   const provider = "openai";
 
-  const trace = observe.startTrace({
+  const trace = centumTrace.startTrace({
     model,
     provider,
   });
