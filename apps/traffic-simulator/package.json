@@ -12,7 +12,7 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "@centumtrace/sdk": "workspace:*",
+    "@centumtrace/sdk": "^0.0.1",
     "dotenv": "^17.4.2",
     "typescript": "^7.0.2"
   },

@@ -1,10 +1,13 @@
 {
   "name": "@centumtrace/sdk",
-  "version": "0.0.1",
+  "version": "0.0.1", 
   "description": "",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -14,9 +17,23 @@
   "scripts": {
     "build": "tsup && tsc --emitDeclarationOnly --outDir dist"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "centumtrace",
+    "llm",
+    "llm-observability",
+    "ai-observability",
+    "openai",
+    "tracing",
+    "typescript",
+    "monitoring"
+  ],
+  "author": "Centum Trace",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "tsup": "^8.5.1"
