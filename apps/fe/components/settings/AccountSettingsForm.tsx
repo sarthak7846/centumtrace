@@ -11,11 +11,15 @@ import { useEffect, useState, useTransition } from "react";
 type Props = {
   initialName: string;
   initialEmail: string;
+  hasPassword: boolean;
+  providers: string[];
 };
 
 export default function AccountSettingsForm({
   initialName,
   initialEmail,
+  hasPassword,
+  providers,
 }: Props) {
   const [name, setName] = useState(initialName);
   const [email, setEmail] = useState(initialEmail);
@@ -171,7 +175,7 @@ export default function AccountSettingsForm({
     setPasswordMessage("");
     setPasswordErrorMessage("");
 
-    if (!currentPassword || !newPassword || !confirmPassword) {
+    if (hasPassword && (!currentPassword || !newPassword || !confirmPassword)) {
       setPasswordErrorMessage("Please fill in all password fields.");
       return;
     }
@@ -188,7 +192,7 @@ export default function AccountSettingsForm({
       return;
     }
 
-    if (currentPassword === newPassword) {
+    if (hasPassword && (currentPassword === newPassword)) {
       setPasswordErrorMessage(
         "Your new password must be different from your current password.",
       );
@@ -250,6 +254,20 @@ export default function AccountSettingsForm({
               </span>
             </div>
           </div>
+          <div className="space-y-1.5">
+            <span className="block text-label-md font-label-md text-on-surface">
+              Connected accounts
+            </span>
+            <div className="flex items-center gap-3 py-1">
+              {providers.map((provider, inx) => {
+                return (
+                  <span key={inx} className="text-body-md font-body-md text-on-surface">
+                    {provider}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
           <div className="pt-1">
             <div className="flex items-center gap-3">
               <button
@@ -280,263 +298,382 @@ export default function AccountSettingsForm({
         </div>
       </section>
       {/* <!-- Card 2: Change Email Address --> */}
-      <section className="anim-entry-3 delay-200 rounded-xl bg-[#0f1424] border border-outline/25 p-6 space-y-6">
-        <div>
-          <h2 className="text-title-md font-title-md">Change Email Address</h2>
-          <p className="text-body-md font-body-md mt-1">
-            A verification code will be sent to your new email address.
-          </p>
-        </div>
-        <div className="space-y-5" id="email-form">
-          <div className="space-y-1.5">
-            <label
-              className="block text-label-md font-label-md"
-              htmlFor="new-email"
-            >
-              New email address
-            </label>
-            <input
-              className="w-xl h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:border-[#c0c1ff] focus:ring-2 focus:ring-[#c0c1ff]/20 transition-all"
-              id="new-email"
-              placeholder="you@example.com"
-              required
-              type="email"
-              value={newEmail}
-              onChange={(e) => setNewEmail(e.target.value)}
-              disabled={otpSent}
-            />
+      {providers.length === 0 && (
+        <section className="anim-entry-3 delay-200 rounded-xl bg-[#0f1424] border border-outline/25 p-6 space-y-6">
+          <div>
+            <h2 className="text-title-md font-title-md">
+              Change Email Address
+            </h2>
+            <p className="text-body-md font-body-md mt-1">
+              A verification code will be sent to your new email address.
+            </p>
           </div>
-          <div className="pt-1">
-            <div className="flex items-center gap-3">
-              {!otpSent ? (
+          <div className="space-y-5" id="email-form">
+            <div className="space-y-1.5">
+              <label
+                className="block text-label-md font-label-md"
+                htmlFor="new-email"
+              >
+                New email address
+              </label>
+              <input
+                className="w-xl h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:border-[#c0c1ff] focus:ring-2 focus:ring-[#c0c1ff]/20 transition-all"
+                id="new-email"
+                placeholder="you@example.com"
+                required
+                type="email"
+                value={newEmail}
+                onChange={(e) => setNewEmail(e.target.value)}
+                disabled={otpSent}
+              />
+            </div>
+            <div className="pt-1">
+              <div className="flex items-center gap-3">
+                {!otpSent ? (
+                  <button
+                    className="cursor-pointer relative overflow-hidden inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-white bg-[#6063ee] text-label-md font-label-md font-semibold hover:bg-[#4648d4] hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(96,99,238,0.45)] transition-all duration-150 active:scale-95 shadow-sm"
+                    type="button"
+                    onClick={handleRequestOTP}
+                    disabled={isEmailPending}
+                  >
+                    {isEmailPending ? "Sending..." : "Send verification code"}
+                  </button>
+                ) : (
+                  <div className="flex flex-col gap-4">
+                    <div className="flex flex-col space-y-1.5">
+                      <label htmlFor="otp" className="text-sm font-medium">
+                        Verification code
+                      </label>
+
+                      <input
+                        id="otp"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        maxLength={6}
+                        value={otp}
+                        onChange={(e) =>
+                          setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                        }
+                        placeholder="Enter 6-digit code"
+                        className=" h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:border-[#c0c1ff] focus:ring-2 focus:ring-[#c0c1ff]/20 transition-all"
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-4 justify-center">
+                      <button
+                        type="button"
+                        onClick={handleVerifyOTP}
+                        disabled={isEmailPending || otp.length !== 6}
+                        className="cursor-pointer relative overflow-hidden inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-white bg-[#6063ee] text-label-md font-label-md font-semibold hover:bg-[#4648d4] hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(96,99,238,0.45)] transition-all duration-150 active:scale-95 shadow-sm"
+                      >
+                        {isEmailPending ? "Verifying..." : "Verify email"}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleRequestOTP}
+                        disabled={isEmailPending || resendAvailableIn > 0}
+                        className={`flex-1 w-48 cursor-pointer relative overflow-hidden inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-white bg-[#6063ee] text-label-md font-label-md font-semibold hover:bg-[#4648d4] hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(96,99,238,0.45)] transition-all duration-150 active:scale-95 shadow-sm disabled:opacity-80 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-sm disabled:active:scale-100`}
+                      >
+                        {resendAvailableIn > 0
+                          ? `Resend code in ${resendAvailableIn}s`
+                          : "Resend code"}
+                      </button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      The verification code expires after 5 minutes.
+                    </p>
+                  </div>
+                )}
+                {(emailMessage || emailErrorMessage) && (
+                  <span
+                    className={`flex items-center gap-1.5 text-sm text-${emailErrorMessage ? "error" : "success"}`}
+                    role="alert"
+                  >
+                    <span
+                      className="material-symbols-outlined text-[16px]"
+                      data-icon="error"
+                    >
+                      {emailErrorMessage ? "error" : "check"}
+                    </span>
+                    <span>
+                      {emailErrorMessage != ""
+                        ? emailErrorMessage
+                        : emailMessage}
+                    </span>
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+      {/* <!-- Card 3: Change Password --> */}
+      {hasPassword ? (
+        <section className="anim-entry-3 delay-300 rounded-xl bg-[#0f1424] border border-outline/25 p-6 space-y-6">
+          <div>
+            <h2 className="text-title-md font-title-md">Change Password</h2>
+            <p className="text-body-md font-body-md mt-1">
+              Choose a strong password to keep your account secure.
+            </p>
+          </div>
+          <form
+            className="space-y-5 max-w-xl"
+            id="password-form"
+            onSubmit={() => {}}
+          >
+            <div className="space-y-1.5">
+              <label
+                className="block text-label-md font-label-md "
+                htmlFor="current-password"
+              >
+                Current password
+              </label>
+              <div className="relative">
+                <input
+                  className="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:border-[#c0c1ff] focus:ring-2 focus:ring-[#c0c1ff]/20 transition-all"
+                  id="current-password"
+                  required
+                  autoComplete="current-password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  type="password"
+                />
+                <button
+                  aria-label="Toggle password view"
+                  className="absolute top-2.5 right-3 text-outline flex items-center hover:text-on-surface transition-transform duration-200 hover:scale-110 active:scale-95"
+                  onClick={() =>
+                    togglePasswordVisibility(
+                      "current-password",
+                      "current-password-eye",
+                    )
+                  }
+                  type="button"
+                >
+                  <span
+                    className="material-symbols-outlined text-[18px] transition-all duration-200"
+                    id="current-password-eye"
+                  >
+                    visibility
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <label
+                className="block text-label-md font-label-md "
+                htmlFor="new-password"
+              >
+                New password
+              </label>
+              <div className="relative">
+                <input
+                  className="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:border-[#c0c1ff] focus:ring-2 focus:ring-[#c0c1ff]/20 transition-all"
+                  id="new-password"
+                  required
+                  type="password"
+                  autoComplete="new-password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+                <button
+                  aria-label="Toggle password visibility"
+                  className="absolute top-2.5 right-3 text-outline flex items-center hover:text-on-surface transition-transform duration-200 hover:scale-110 active:scale-95"
+                  onClick={() =>
+                    togglePasswordVisibility("new-password", "new-password-eye")
+                  }
+                  type="button"
+                >
+                  <span
+                    className="material-symbols-outlined text-[18px] transition-all duration-200"
+                    id="new-password-eye"
+                  >
+                    visibility
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <label
+                className="block text-label-md font-label-md t"
+                htmlFor="confirm-password"
+              >
+                Confirm new password
+              </label>
+              <div className="relative">
+                <input
+                  className="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:border-[#c0c1ff] focus:ring-2 focus:ring-[#c0c1ff]/20 transition-all"
+                  required
+                  type="password"
+                  id="confirm-new-password"
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+                <button
+                  aria-label="Toggle password visibility"
+                  className="absolute top-2.5 right-3 text-outline flex items-center hover:text-on-surface transition-transform duration-200 hover:scale-110 active:scale-95"
+                  onClick={() =>
+                    togglePasswordVisibility(
+                      "confirm-new-password",
+                      "confirm-new-password-eye",
+                    )
+                  }
+                  type="button"
+                >
+                  <span
+                    className="material-symbols-outlined text-[18px] transition-all duration-200"
+                    id="confirm-new-password-eye"
+                  >
+                    visibility
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div className="pt-1">
+              <div className="flex items-center gap-3">
                 <button
                   className="cursor-pointer relative overflow-hidden inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-white bg-[#6063ee] text-label-md font-label-md font-semibold hover:bg-[#4648d4] hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(96,99,238,0.45)] transition-all duration-150 active:scale-95 shadow-sm"
-                  type="button"
-                  onClick={handleRequestOTP}
-                  disabled={isEmailPending}
+                  onClick={handlePasswordChange}
+                  disabled={isPasswordPending}
                 >
-                  {isEmailPending ? "Sending..." : "Send verification code"}
+                  {isPasswordPending ? "Updating..." : "Update password"}
                 </button>
-              ) : (
-                <div className="flex flex-col gap-4">
-                  <div className="flex flex-col space-y-1.5">
-                    <label htmlFor="otp" className="text-sm font-medium">
-                      Verification code
-                    </label>
-
-                    <input
-                      id="otp"
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      maxLength={6}
-                      value={otp}
-                      onChange={(e) =>
-                        setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
-                      }
-                      placeholder="Enter 6-digit code"
-                      className=" h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:border-[#c0c1ff] focus:ring-2 focus:ring-[#c0c1ff]/20 transition-all"
-                    />
-                  </div>
-
-                  <div className="flex items-center gap-4 justify-center">
-                    <button
-                      type="button"
-                      onClick={handleVerifyOTP}
-                      disabled={isEmailPending || otp.length !== 6}
-                      className="cursor-pointer relative overflow-hidden inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-white bg-[#6063ee] text-label-md font-label-md font-semibold hover:bg-[#4648d4] hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(96,99,238,0.45)] transition-all duration-150 active:scale-95 shadow-sm"
+                {(passwordMessage || passwordErrorMessage) && (
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-sm text-${passwordErrorMessage ? "error" : "success"}`}
+                    role="alert"
+                  >
+                    <span
+                      className="material-symbols-outlined text-[16px]"
+                      data-icon="error"
                     >
-                      {isEmailPending ? "Verifying..." : "Verify email"}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleRequestOTP}
-                      disabled={isEmailPending || resendAvailableIn > 0}
-                      className={`flex-1 w-48 cursor-pointer relative overflow-hidden inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-white bg-[#6063ee] text-label-md font-label-md font-semibold hover:bg-[#4648d4] hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(96,99,238,0.45)] transition-all duration-150 active:scale-95 shadow-sm disabled:opacity-80 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-sm disabled:active:scale-100`}
-                    >
-                      {resendAvailableIn > 0
-                        ? `Resend code in ${resendAvailableIn}s`
-                        : "Resend code"}
-                    </button>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    The verification code expires after 5 minutes.
-                  </p>
-                </div>
-              )}
-              {(emailMessage || emailErrorMessage) && (
-                <span
-                  className={`flex items-center gap-1.5 text-sm text-${emailErrorMessage ? "error" : "success"}`}
-                  role="alert"
+                      {passwordErrorMessage ? "error" : "check"}
+                    </span>
+                    <span>
+                      {passwordErrorMessage != ""
+                        ? passwordErrorMessage
+                        : passwordMessage}
+                    </span>
+                  </span>
+                )}
+              </div>
+            </div>
+          </form>
+        </section>
+      ) : (
+        <section className="anim-entry-3 delay-300 rounded-xl bg-[#0f1424] border border-outline/25 p-6 space-y-6">
+          <div>
+            <h2 className="text-title-md font-title-md">Set New Password</h2>
+            <p className="text-body-md font-body-md mt-1">
+              Choose a strong password to keep your account secure.
+            </p>
+          </div>
+          <form className="space-y-5 max-w-xl" id="password-form">
+            <div className="space-y-1.5">
+              <label
+                className="block text-label-md font-label-md "
+                htmlFor="new-password"
+              >
+                New password
+              </label>
+              <div className="relative">
+                <input
+                  className="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:border-[#c0c1ff] focus:ring-2 focus:ring-[#c0c1ff]/20 transition-all"
+                  id="new-password"
+                  required
+                  type="password"
+                  autoComplete="new-password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+                <button
+                  aria-label="Toggle password visibility"
+                  className="absolute top-2.5 right-3 text-outline flex items-center hover:text-on-surface transition-transform duration-200 hover:scale-110 active:scale-95"
+                  onClick={() =>
+                    togglePasswordVisibility("new-password", "new-password-eye")
+                  }
+                  type="button"
                 >
                   <span
-                    className="material-symbols-outlined text-[16px]"
-                    data-icon="error"
+                    className="material-symbols-outlined text-[18px] transition-all duration-200"
+                    id="new-password-eye"
                   >
-                    {emailErrorMessage ? "error" : "check"}
+                    visibility
                   </span>
-                  <span>
-                    {emailErrorMessage != "" ? emailErrorMessage : emailMessage}
-                  </span>
-                </span>
-              )}
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
-      {/* <!-- Card 3: Change Password --> */}
-      <section className="anim-entry-3 delay-300 rounded-xl bg-[#0f1424] border border-outline/25 p-6 space-y-6">
-        <div>
-          <h2 className="text-title-md font-title-md">Change Password</h2>
-          <p className="text-body-md font-body-md mt-1">
-            Choose a strong password to keep your account secure.
-          </p>
-        </div>
-        <form
-          className="space-y-5 max-w-xl"
-          id="password-form"
-          onSubmit={() => {}}
-        >
-          <div className="space-y-1.5">
-            <label
-              className="block text-label-md font-label-md "
-              htmlFor="current-password"
-            >
-              Current password
-            </label>
-            <div className="relative">
-              <input
-                className="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:border-[#c0c1ff] focus:ring-2 focus:ring-[#c0c1ff]/20 transition-all"
-                id="current-password"
-                required
-                autoComplete="current-password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                type="password"
-              />
-              <button
-                aria-label="Toggle password view"
-                className="absolute top-2.5 right-3 text-outline flex items-center hover:text-on-surface transition-transform duration-200 hover:scale-110 active:scale-95"
-                onClick={() =>
-                  togglePasswordVisibility(
-                    "current-password",
-                    "current-password-eye",
-                  )
-                }
-                type="button"
+            <div className="space-y-1.5">
+              <label
+                className="block text-label-md font-label-md t"
+                htmlFor="confirm-password"
               >
-                <span
-                  className="material-symbols-outlined text-[18px] transition-all duration-200"
-                  id="current-password-eye"
-                >
-                  visibility
-                </span>
-              </button>
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <label
-              className="block text-label-md font-label-md "
-              htmlFor="new-password"
-            >
-              New password
-            </label>
-            <div className="relative">
-              <input
-                className="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:border-[#c0c1ff] focus:ring-2 focus:ring-[#c0c1ff]/20 transition-all"
-                id="new-password"
-                required
-                type="password"
-                autoComplete="new-password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-              />
-              <button
-                aria-label="Toggle password visibility"
-                className="absolute top-2.5 right-3 text-outline flex items-center hover:text-on-surface transition-transform duration-200 hover:scale-110 active:scale-95"
-                onClick={() =>
-                  togglePasswordVisibility("new-password", "new-password-eye")
-                }
-                type="button"
-              >
-                <span
-                  className="material-symbols-outlined text-[18px] transition-all duration-200"
-                  id="new-password-eye"
-                >
-                  visibility
-                </span>
-              </button>
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <label
-              className="block text-label-md font-label-md t"
-              htmlFor="confirm-password"
-            >
-              Confirm new password
-            </label>
-            <div className="relative">
-              <input
-                className="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:border-[#c0c1ff] focus:ring-2 focus:ring-[#c0c1ff]/20 transition-all"
-                required
-                type="password"
-                id="confirm-new-password"
-                autoComplete="new-password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
-              <button
-                aria-label="Toggle password visibility"
-                className="absolute top-2.5 right-3 text-outline flex items-center hover:text-on-surface transition-transform duration-200 hover:scale-110 active:scale-95"
-                onClick={() =>
-                  togglePasswordVisibility(
-                    "confirm-new-password",
-                    "confirm-new-password-eye",
-                  )
-                }
-                type="button"
-              >
-                <span
-                  className="material-symbols-outlined text-[18px] transition-all duration-200"
-                  id="confirm-new-password-eye"
-                >
-                  visibility
-                </span>
-              </button>
-            </div>
-          </div>
-          <div className="pt-1">
-            <div className="flex items-center gap-3">
-              <button
-                className="cursor-pointer relative overflow-hidden inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-white bg-[#6063ee] text-label-md font-label-md font-semibold hover:bg-[#4648d4] hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(96,99,238,0.45)] transition-all duration-150 active:scale-95 shadow-sm"
-                onClick={handlePasswordChange}
-                disabled={isPasswordPending}
-              >
-                {isPasswordPending ? "Updating..." : "Update password"}
-              </button>
-              {(passwordMessage || passwordErrorMessage) && (
-                <span
-                  className={`inline-flex items-center gap-1.5 text-sm text-${passwordErrorMessage ? "error" : "success"}`}
-                  role="alert"
+                Confirm new password
+              </label>
+              <div className="relative">
+                <input
+                  className="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-body-md text-body-md focus:outline-none focus:border-[#c0c1ff] focus:ring-2 focus:ring-[#c0c1ff]/20 transition-all"
+                  required
+                  type="password"
+                  id="confirm-new-password"
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+                <button
+                  aria-label="Toggle password visibility"
+                  className="absolute top-2.5 right-3 text-outline flex items-center hover:text-on-surface transition-transform duration-200 hover:scale-110 active:scale-95"
+                  onClick={() =>
+                    togglePasswordVisibility(
+                      "confirm-new-password",
+                      "confirm-new-password-eye",
+                    )
+                  }
+                  type="button"
                 >
                   <span
-                    className="material-symbols-outlined text-[16px]"
-                    data-icon="error"
+                    className="material-symbols-outlined text-[18px] transition-all duration-200"
+                    id="confirm-new-password-eye"
                   >
-                    {passwordErrorMessage ? "error" : "check"}
+                    visibility
                   </span>
-                  <span>
-                    {passwordErrorMessage != ""
-                      ? passwordErrorMessage
-                      : passwordMessage}
-                  </span>
-                </span>
-              )}
+                </button>
+              </div>
             </div>
-          </div>
-        </form>
-      </section>
+            <div className="pt-1">
+              <div className="flex items-center gap-3">
+                <button
+                  className="cursor-pointer relative overflow-hidden inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-white bg-[#6063ee] text-label-md font-label-md font-semibold hover:bg-[#4648d4] hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(96,99,238,0.45)] transition-all duration-150 active:scale-95 shadow-sm"
+                  onClick={handlePasswordChange}
+                  disabled={isPasswordPending}
+                >
+                  {isPasswordPending ? "Setting..." : "Set password"}
+                </button>
+                {(passwordMessage || passwordErrorMessage) && (
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-sm text-${passwordErrorMessage ? "error" : "success"}`}
+                    role="alert"
+                  >
+                    <span
+                      className="material-symbols-outlined text-[16px]"
+                      data-icon="error"
+                    >
+                      {passwordErrorMessage ? "error" : "check"}
+                    </span>
+                    <span>
+                      {passwordErrorMessage != ""
+                        ? passwordErrorMessage
+                        : passwordMessage}
+                    </span>
+                  </span>
+                )}
+              </div>
+            </div>
+          </form>
+        </section>
+      )}
     </div>
   );
 }

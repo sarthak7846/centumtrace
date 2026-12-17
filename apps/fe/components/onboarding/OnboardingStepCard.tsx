@@ -116,7 +116,7 @@ const OnboardingStepCard = ({
                   className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
                   htmlFor="description"
                 >
-                  Description
+                  Description <span className="text-rose-400">*</span>
                 </label>
                 {/* <span
                   className="text-xs text-slate-500 font-mono"
@@ -133,6 +133,7 @@ const OnboardingStepCard = ({
                 placeholder="What will you be monitoring? (e.g. Production user queries, latency thresholds, and guardrails)"
                 rows={3}
                 value={description}
+                required
               />
             </div>
             <div className="pt-4 flex items-center justify-between border-t border-[#1a2235]">

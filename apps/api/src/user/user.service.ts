@@ -362,11 +362,20 @@ export class UserService {
             organization: true,
           },
         },
+        oauthAccounts: {
+          select: {
+            provider: true,
+          },
+        },
       },
     });
 
     if (!user) throw new NotFoundException('User not found');
 
-    return user;
+    return {
+      ...user,
+      hasPassword: !!user.password,
+      providers: user.oauthAccounts.map((account) => account.provider),
+    };
   }
 }

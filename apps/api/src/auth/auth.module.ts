@@ -10,7 +10,8 @@ import { OrganizationModule } from 'src/organization/organization.module';
 import { MembershipModule } from 'src/membership/membership.module';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './jwt-auth.guard';
-import { GoogleStrategy } from './google-auth.strategy';
+import { GoogleStrategy } from './google.strategy';
+import { GithubStrategy } from './github.strategy';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { GoogleStrategy } from './google-auth.strategy';
     LocalStrategy,
     JwtStrategy,
     GoogleStrategy,
+    GithubStrategy,
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,

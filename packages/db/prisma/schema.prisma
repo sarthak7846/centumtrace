@@ -22,15 +22,29 @@ enum EmailVerificationStatus {
 }
 
 model User {
-  id              String         @id @default(uuid())
+  id              String           @id @default(uuid())
   name            String
   email           String
   password        String?
   memberships     Membership[]
   oauthAccounts   OAuthAccount[]
+  oauthLoginCodes OAuthLoginCode[]
   emailVerifiedAt DateTime?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model OAuthLoginCode {
+  id        String    @id @default(uuid())
+  codeHash  String    @unique
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
 }
 
 model OAuthAccount {

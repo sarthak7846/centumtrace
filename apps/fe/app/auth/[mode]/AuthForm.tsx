@@ -8,10 +8,13 @@ import { FaGithub } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import SignupForm from "@/components/auth/SignupForm";
 import SigninForm from "@/components/auth/SigninForm";
+import Link from "next/link";
 
 type AuthFormProps = {
   mode: "signin" | "signup";
 };
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export function AuthForm({ mode }: AuthFormProps) {
   const router = useRouter();
@@ -20,6 +23,8 @@ export function AuthForm({ mode }: AuthFormProps) {
     authAction.bind(null, mode),
     null,
   );
+
+  console.log('api url',API_URL)
 
   useEffect(() => {
     if (!state?.message) return;
@@ -139,7 +144,8 @@ export function AuthForm({ mode }: AuthFormProps) {
             {/* <!-- Social Sign-up Row --> */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm mb-space-md entrance-fade delay-3">
               {/* <!-- Google --> */}
-              <button
+              <Link
+                href={`${API_URL}/auth/google`}
                 className="relative group flex items-center justify-center gap-space-sm h-11 px-4 rounded-xl bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 transition-all duration-200 shadow-sm hover:-translate-y-0.5 active:scale-[0.98] overflow-hidden"
                 type="button"
               >
@@ -149,9 +155,10 @@ export function AuthForm({ mode }: AuthFormProps) {
                 <span className="font-label-md text-label-md text-on-surface font-medium">
                   Google
                 </span>
-              </button>
+              </Link>
               {/* <!-- GitHub --> */}
-              <button
+              <Link
+                href={`${API_URL}/auth/github`}
                 className="relative group flex items-center justify-center gap-space-sm h-11 px-4 rounded-xl bg-surface-container hover:bg-surface-container-high border border-outline-variant/30 hover:border-primary/50 transition-all duration-200 shadow-sm hover:-translate-y-0.5 active:scale-[0.98] overflow-hidden"
                 type="button"
               >
@@ -160,7 +167,7 @@ export function AuthForm({ mode }: AuthFormProps) {
                 <span className="font-label-md text-label-md text-on-surface font-medium">
                   GitHub
                 </span>
-              </button>
+              </Link>
             </div>
             {/* <!-- Divider --> */}
             <div className="relative flex items-center justify-center my-space-sm mb-space-md entrance-fade delay-3">

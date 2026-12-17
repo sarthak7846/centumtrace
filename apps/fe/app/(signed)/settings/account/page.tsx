@@ -30,7 +30,12 @@ export default async function AccountSettingsPage() {
           </p>
         </div>
 
-        <AccountSettingsForm initialName={user.name} initialEmail={user.email} />
+        <AccountSettingsForm
+          initialName={user.name}
+          initialEmail={user.email}
+          hasPassword={user.hasPassword}
+          providers={user.providers}
+        />
       </div>
     </main>
   );
