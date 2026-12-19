@@ -1,0 +1,42 @@
+
+# Stage 1: Base
+# Use the Lambda Node.js image to keep build and runtime environments compatible.
+FROM public.ecr.aws/lambda/nodejs:22 AS base
+
+RUN corepack enable
+
+WORKDIR /app
+
+# Stage 2: Prune monorepo
+FROM base AS pruner
+
+COPY . .
+
+RUN pnpm dlx turbo@2 prune @centumtrace/api --docker
+
+# Stage 3: Install dependencies and build
+FROM base AS builder
+
+COPY --from=pruner /app/out/json/ .
+COPY --from=pruner /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
+
+RUN pnpm install --frozen-lockfile
+
+COPY --from=pruner /app/out/full/ .
+
+# Generate Prisma client
+RUN pnpm --filter @centumtrace/db generate
+
+# Build API and its workspace dependencies
+RUN pnpm turbo run build --filter=@centumtrace/api...
+
+# Stage 4: Lambda Runtime
+FROM public.ecr.aws/lambda/nodejs:22 AS runner
+
+ENV NODE_ENV=production
+
+# Lambda expects application files under LAMBDA_TASK_ROOT (/var/task).
+COPY --from=builder /app ${LAMBDA_TASK_ROOT}/
+
+# Exported handler from apps/api/src/lambda.ts
+CMD ["apps/api/dist/lambda.handler"]

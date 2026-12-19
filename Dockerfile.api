@@ -24,9 +24,10 @@ RUN pnpm install --frozen-lockfile
 
 COPY --from=pruner /app/out/full/ .
 
-# Generate Prisma client if your DB package requires it
+# Generate Prisma client
 RUN pnpm --filter @centumtrace/db generate
 
+# Build API and its workspace dependencies
 RUN pnpm turbo run build --filter=@centumtrace/api...
 
 # Stage 4: Runtime
